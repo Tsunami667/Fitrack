@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Exercise, SetEntry, SetKind, WorkoutExercise } from '../db/types'
 import { formatClock, formatNumber, parseNum } from '../lib/format'
+import { getUnits, useUnits } from '../lib/units'
 import type { SupersetInfo } from '../lib/superset'
 import { useSettings } from '../store/settings'
 import { PlateCalculator } from './PlateCalculator'
@@ -17,15 +18,16 @@ const KIND_BADGE: Record<SetKind, { label: string; cls: string; title: string }>
 
 export function describeSet(s: SetEntry | undefined, type: Exercise['type']): string {
   if (!s) return '—'
+  const u = getUnits()
   switch (type) {
     case 'weight_reps':
-      return s.weight != null || s.reps != null ? `${formatNumber(s.weight ?? 0, 2)} kg × ${s.reps ?? 0}${s.rpe ? ` @${formatNumber(s.rpe, 1)}` : ''}` : '—'
+      return s.weight != null || s.reps != null ? `${u.fmtW(s.weight ?? 0)} × ${s.reps ?? 0}${s.rpe ? ` @${formatNumber(s.rpe, 1)}` : ''}` : '—'
     case 'bodyweight_reps':
-      return s.reps != null ? `${s.weight ? `+${formatNumber(s.weight, 2)} kg × ` : ''}${s.reps} reps` : '—'
+      return s.reps != null ? `${s.weight ? `+${u.fmtW(s.weight)} × ` : ''}${s.reps} reps` : '—'
     case 'duration':
       return s.durationSec ? formatClock(s.durationSec) : '—'
     case 'distance_duration':
-      return [s.distanceKm ? `${formatNumber(s.distanceKm, 2)} km` : '', s.durationSec ? formatClock(s.durationSec) : '']
+      return [s.distanceKm ? u.fmtD(s.distanceKm) : '', s.durationSec ? formatClock(s.durationSec) : '']
         .filter(Boolean).join(' · ') || '—'
   }
 }
@@ -105,6 +107,7 @@ export function ExerciseCard({ we, exercise, previous, mode, isFirst, isLast, h,
 }) {
   const [menu, setMenu] = useState(false)
   const [plates, setPlates] = useState(false)
+  const u = useUnits()
   const showRpe = useSettings((s) => s.showRpe) && (exercise?.type ?? 'weight_reps') !== 'distance_duration'
   const [showNotes, setShowNotes] = useState(!!we.notes)
   const type = exercise?.type ?? 'weight_reps'
@@ -175,9 +178,9 @@ export function ExerciseCard({ we, exercise, previous, mode, isFirst, isLast, h,
         <div style={cols} className="grid gap-1.5 items-center px-2 py-1 text-[11px] uppercase tracking-wide text-muted">
           <div className="text-center">Série</div>
           <div className="truncate">{live ? (showRpe ? 'Préc.' : 'Précédent') : ''}</div>
-          {type === 'weight_reps' && <><div className="text-center">kg</div><div className="text-center">Reps</div></>}
-          {type === 'bodyweight_reps' && <><div className="text-center">+kg</div><div className="text-center">Reps</div></>}
-          {type === 'distance_duration' && <><div className="text-center">km</div><div className="text-center">Durée</div></>}
+          {type === 'weight_reps' && <><div className="text-center">{u.weight}</div><div className="text-center">Reps</div></>}
+          {type === 'bodyweight_reps' && <><div className="text-center">+{u.weight}</div><div className="text-center">Reps</div></>}
+          {type === 'distance_duration' && <><div className="text-center">{u.distance}</div><div className="text-center">Durée</div></>}
           {type === 'duration' && <div className="text-center">Durée</div>}
           {showRpe && <div className="text-center">RPE</div>}
           <div className="text-center">{live ? <Check size={14} className="mx-auto" /> : ''}</div>
@@ -208,13 +211,13 @@ export function ExerciseCard({ we, exercise, previous, mode, isFirst, isLast, h,
               </button>
               {(type === 'weight_reps' || type === 'bodyweight_reps') && (
                 <>
-                  <NumInput value={s.weight} placeholder={prev?.weight != null ? String(prev.weight) : '0'} onChange={(v) => h.onUpdateSet(s.id, { weight: v })} />
+                  <NumInput value={s.weight != null ? u.w(s.weight) : undefined} placeholder={prev?.weight != null ? formatNumber(u.w(prev.weight), 2) : '0'} onChange={(v) => h.onUpdateSet(s.id, { weight: v != null ? u.wIn(v) : v })} />
                   <NumInput value={s.reps} decimals={false} placeholder={prev?.reps != null ? String(prev.reps) : '0'} onChange={(v) => h.onUpdateSet(s.id, { reps: v != null ? Math.round(v) : v })} />
                 </>
               )}
               {type === 'distance_duration' && (
                 <>
-                  <NumInput value={s.distanceKm} placeholder="0" onChange={(v) => h.onUpdateSet(s.id, { distanceKm: v })} />
+                  <NumInput value={s.distanceKm != null ? u.d(s.distanceKm) : undefined} placeholder="0" onChange={(v) => h.onUpdateSet(s.id, { distanceKm: v != null ? u.dIn(v) : v })} />
                   <DurationInput value={s.durationSec} onChange={(v) => h.onUpdateSet(s.id, { durationSec: v })} />
                 </>
               )}

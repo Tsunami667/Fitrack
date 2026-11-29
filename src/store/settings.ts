@@ -9,7 +9,11 @@ interface SettingsState {
   autoStartRest: boolean
   vibrate: boolean
   showRpe: boolean
+  /** Poids de la barre, dans l'unité de poids choisie. */
   barWeight: number
+  weightUnit: 'kg' | 'lb'
+  distanceUnit: 'km' | 'mi'
+  lengthUnit: 'cm' | 'in'
   set: (p: Partial<Omit<SettingsState, 'set'>>) => void
 }
 
@@ -22,6 +26,9 @@ export const useSettings = create<SettingsState>()(
       vibrate: true,
       showRpe: false,
       barWeight: 20,
+      weightUnit: 'kg',
+      distanceUnit: 'km',
+      lengthUnit: 'cm',
       set: (p) => set(p),
     }),
     { name: 'fitrack-settings' },

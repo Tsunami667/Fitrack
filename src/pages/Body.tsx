@@ -6,19 +6,25 @@ import { Button, Card, Empty, PageHeader, Sheet } from '../components/ui'
 import { db } from '../db/db'
 import type { BodyMeasurement } from '../db/types'
 import { formatDate, formatNumber, formatShortDate, parseNum, uid } from '../lib/format'
+import { useUnits, type Units } from '../lib/units'
 
 type Key = Exclude<keyof BodyMeasurement, 'id' | 'date' | 'notes'>
 
-const METRICS: { key: Key; label: string; unit: string }[] = [
-  { key: 'weightKg', label: 'Poids', unit: 'kg' },
-  { key: 'bodyFatPct', label: 'Masse grasse', unit: '%' },
-  { key: 'waistCm', label: 'Tour de taille', unit: 'cm' },
-  { key: 'chestCm', label: 'Poitrine', unit: 'cm' },
-  { key: 'armCm', label: 'Bras', unit: 'cm' },
-  { key: 'thighCm', label: 'Cuisse', unit: 'cm' },
-  { key: 'hipsCm', label: 'Hanches', unit: 'cm' },
-  { key: 'neckCm', label: 'Cou', unit: 'cm' },
+const METRICS: { key: Key; label: string }[] = [
+  { key: 'weightKg', label: 'Poids' },
+  { key: 'bodyFatPct', label: 'Masse grasse' },
+  { key: 'waistCm', label: 'Tour de taille' },
+  { key: 'chestCm', label: 'Poitrine' },
+  { key: 'armCm', label: 'Bras' },
+  { key: 'thighCm', label: 'Cuisse' },
+  { key: 'hipsCm', label: 'Hanches' },
+  { key: 'neckCm', label: 'Cou' },
 ]
+
+/** Unité affichée et conversions (stockage en kg / cm / %). */
+const unitOf = (k: Key, u: Units) => (k === 'weightKg' ? u.weight : k === 'bodyFatPct' ? '%' : u.length)
+const toDisplay = (k: Key, v: number, u: Units) => (k === 'weightKg' ? u.w(v) : k === 'bodyFatPct' ? v : u.len(v))
+const fromDisplay = (k: Key, v: number, u: Units) => (k === 'weightKg' ? u.wIn(v) : k === 'bodyFatPct' ? v : u.lenIn(v))
 
 const toDateInput = (ts: number) => {
   const d = new Date(ts)
@@ -26,6 +32,7 @@ const toDateInput = (ts: number) => {
 }
 
 export default function BodyPage() {
+  const u = useUnits()
   const entries = useLiveQuery(() => db.measurements.orderBy('date').toArray(), []) ?? []
   const [editing, setEditing] = useState<BodyMeasurement | 'new' | null>(null)
   const [range, setRange] = useState<Range>('3m')
@@ -35,8 +42,8 @@ export default function BodyPage() {
 
   const points = useMemo(() => current
     ? entries.filter((e) => e[current.key] != null && inRange(e.date, range))
-      .map((e) => ({ x: formatShortDate(e.date), y: e[current.key] as number }))
-    : [], [entries, current, range])
+      .map((e) => ({ x: formatShortDate(e.date), y: toDisplay(current.key, e[current.key] as number, u) }))
+    : [], [entries, current, range, u])
 
   const latest = (k: Key) => [...entries].reverse().find((e) => e[k] != null)
   const weight = latest('weightKg')
@@ -59,8 +66,8 @@ export default function BodyPage() {
             <div className="grid grid-cols-2 gap-3">
               <Card className="p-4">
                 <div className="text-xs text-muted">Poids actuel</div>
-                <div className="text-2xl font-bold">{weight?.weightKg != null ? `${formatNumber(weight.weightKg, 1)} kg` : '—'}</div>
-                {delta != null && <div className="text-xs text-muted mt-0.5">{delta > 0 ? '+' : ''}{formatNumber(delta, 1)} kg sur 30 j</div>}
+                <div className="text-2xl font-bold">{weight?.weightKg != null ? u.fmtW(weight.weightKg, 1) : '—'}</div>
+                {delta != null && <div className="text-xs text-muted mt-0.5">{delta > 0 ? '+' : ''}{u.fmtW(delta, 1)} sur 30 j</div>}
               </Card>
               <Card className="p-4">
                 <div className="text-xs text-muted">Masse grasse</div>
@@ -89,7 +96,7 @@ export default function BodyPage() {
                     <div className="text-sm font-medium">{formatDate(e.date)}</div>
                     <div className="text-sm text-muted mt-1 flex flex-wrap gap-x-3">
                       {METRICS.filter((m) => e[m.key] != null).map((m) => (
-                        <span key={m.key}>{m.label} : {formatNumber(e[m.key] as number, 1)} {m.unit}</span>
+                        <span key={m.key}>{m.label} : {formatNumber(toDisplay(m.key, e[m.key] as number, u), 1)} {unitOf(m.key, u)}</span>
                       ))}
                     </div>
                   </button>
@@ -105,6 +112,7 @@ export default function BodyPage() {
 }
 
 function MeasurementForm({ entry, onClose }: { entry: BodyMeasurement | 'new' | null; onClose: () => void }) {
+  const u = useUnits()
   const [date, setDate] = useState('')
   const [values, setValues] = useState<Record<string, string>>({})
   const [notes, setNotes] = useState('')
@@ -113,14 +121,18 @@ function MeasurementForm({ entry, onClose }: { entry: BodyMeasurement | 'new' | 
   useEffect(() => {
     if (!entry) return
     setDate(toDateInput(existing?.date ?? Date.now()))
-    setValues(Object.fromEntries(METRICS.map((m) => [m.key, existing?.[m.key] != null ? String(existing[m.key]).replace('.', ',') : ''])))
+    setValues(Object.fromEntries(METRICS.map((m) => [m.key, existing?.[m.key] != null ? String(toDisplay(m.key, existing[m.key] as number, u)).replace('.', ',') : ''])))
     setNotes(existing?.notes ?? '')
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entry, existing])
 
   const save = async () => {
     const [y, mo, d] = date.split('-').map(Number)
     if (!y) return alert('Date invalide.')
-    const parsed = Object.fromEntries(METRICS.map((m) => [m.key, parseNum(values[m.key] ?? '')]))
+    const parsed = Object.fromEntries(METRICS.map((m) => {
+      const v = parseNum(values[m.key] ?? '')
+      return [m.key, v == null ? undefined : fromDisplay(m.key, v, u)]
+    }))
     if (Object.values(parsed).every((v) => v == null)) return alert('Renseigne au moins une mesure.')
     await db.measurements.put({
       id: existing?.id ?? uid(), date: new Date(y, mo - 1, d, 12).getTime(), ...parsed, notes: notes.trim() || undefined,
@@ -141,7 +153,7 @@ function MeasurementForm({ entry, onClose }: { entry: BodyMeasurement | 'new' | 
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={field} /></label>
         <div className="grid grid-cols-2 gap-3">
           {METRICS.map((m) => (
-            <label key={m.key} className="block"><span className="text-xs text-muted">{m.label} ({m.unit})</span>
+            <label key={m.key} className="block"><span className="text-xs text-muted">{m.label} ({unitOf(m.key, u)})</span>
               <input inputMode="decimal" value={values[m.key] ?? ''} placeholder="—"
                 onChange={(e) => setValues((v) => ({ ...v, [m.key]: e.target.value.replace(/[^0-9.,]/g, '') }))} className={field} />
             </label>

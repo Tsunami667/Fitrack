@@ -54,3 +54,25 @@ describe('platesPerSide', () => {
     expect(platesPerSide(10, 20)).toMatchObject({ perSide: [], achieved: 20 })
   })
 })
+
+import { makeUnits } from './units'
+describe('unités', () => {
+  it('convertit kg ↔ lb sans perte à l\'aller-retour', () => {
+    const u = makeUnits('lb')
+    expect(u.w(100)).toBeCloseTo(220.46, 2)
+    expect(u.w(u.wIn(225))).toBe(225)
+    expect(u.fmtVol(1000)).toBe('2 205 lb')
+  })
+  it('garde le métrique par défaut', () => {
+    const u = makeUnits()
+    expect(u.fmtW(80)).toBe('80 kg')
+    expect(u.fmtVol(12400)).toBe('12,4 t')
+    expect(u.fmtD(10)).toBe('10 km')
+  })
+  it('convertit distance, allure et longueurs', () => {
+    const u = makeUnits('kg', 'mi', 'in')
+    expect(u.d(10)).toBeCloseTo(6.214, 3)
+    expect(u.pace(300)).toBeCloseTo(482.8, 1) // 5:00/km ≈ 8:03/mi
+    expect(u.len(2.54)).toBe(1)
+  })
+})

@@ -10,6 +10,7 @@ import { MUSCLE_LABELS, formatClock, formatDuration, formatNumber, formatShortDa
 import { useExerciseMap, useWorkouts } from '../lib/hooks'
 import { setsPerMuscle, weekStreak, weeklyBuckets, workoutVolume } from '../lib/stats'
 import { useSettings, type Theme } from '../store/settings'
+import { getUnits } from '../lib/units'
 
 type Chart = 'workouts' | 'volume' | 'duration'
 
@@ -99,7 +100,7 @@ export default function Profile() {
           <div className="w-10 h-10 rounded-full bg-surface-2 flex items-center justify-center"><Ruler size={18} /></div>
           <div className="flex-1">
             <div className="font-semibold">Mesures corporelles</div>
-            <div className="text-xs text-muted">{lastWeight?.weightKg != null ? `Dernier poids : ${formatNumber(lastWeight.weightKg, 1)} kg` : 'Poids, masse grasse, mensurations'}</div>
+            <div className="text-xs text-muted">{lastWeight?.weightKg != null ? `Dernier poids : ${getUnits().fmtW(lastWeight.weightKg, 1)}` : 'Poids, masse grasse, mensurations'}</div>
           </div>
           <ChevronRight size={18} className="text-muted" />
         </Link>
@@ -141,6 +142,12 @@ export default function Profile() {
               <option value="system">Comme le téléphone</option>
             </select>
           </label>
+          <UnitSelect label="Poids" value={settings.weightUnit} onChange={(v) => settings.set({ weightUnit: v })}
+            options={[['kg', 'Kilogrammes (kg)'], ['lb', 'Livres (lb)']]} />
+          <UnitSelect label="Distance" value={settings.distanceUnit} onChange={(v) => settings.set({ distanceUnit: v })}
+            options={[['km', 'Kilomètres (km)'], ['mi', 'Miles (mi)']]} />
+          <UnitSelect label="Mensurations" value={settings.lengthUnit} onChange={(v) => settings.set({ lengthUnit: v })}
+            options={[['cm', 'Centimètres (cm)'], ['in', 'Pouces (in)']]} />
           <label className="flex items-center justify-between gap-3">
             <span className="text-sm">Repos par défaut</span>
             <select
@@ -174,6 +181,19 @@ export default function Profile() {
         </div>
       </div>
     </>
+  )
+}
+
+function UnitSelect<T extends string>({ label, value, options, onChange }: {
+  label: string; value: T; options: [T, string][]; onChange: (v: T) => void
+}) {
+  return (
+    <label className="flex items-center justify-between gap-3">
+      <span className="text-sm">{label}</span>
+      <select value={value} onChange={(e) => onChange(e.target.value as T)} className="bg-surface-2 rounded-lg px-3 py-1.5 outline-none">
+        {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+      </select>
+    </label>
   )
 }
 

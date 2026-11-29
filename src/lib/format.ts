@@ -1,3 +1,5 @@
+import { getUnits } from './units'
+
 export const uid = () =>
   typeof crypto !== 'undefined' && 'randomUUID' in crypto
     ? crypto.randomUUID()
@@ -27,8 +29,9 @@ export function formatNumber(n: number, digits = 1): string {
   return n.toLocaleString('fr-FR', { maximumFractionDigits: digits })
 }
 
+/** Volume dans l'unité de poids choisie. */
 export function formatVolume(kg: number): string {
-  return kg >= 10000 ? `${formatNumber(kg / 1000, 1)} t` : `${formatNumber(kg, 0)} kg`
+  return getUnits().fmtVol(kg)
 }
 
 const dateFmt = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })

@@ -9,18 +9,23 @@ import { Card, Empty, PageHeader } from '../components/ui'
 import { db } from '../db/db'
 import { EQUIPMENT_LABELS, MUSCLE_LABELS, formatClock, formatDuration, formatNumber, formatShortDate, formatVolume, relativeDay } from '../lib/format'
 import { useWorkouts } from '../lib/hooks'
+import { getUnits } from '../lib/units'
 import { estimate1RM, exerciseHistory, isWorkingSet, type ExerciseSessionStats } from '../lib/stats'
 
 type Metric = '1rm' | 'weight' | 'volume' | 'reps' | 'distance' | 'duration' | 'pace'
 
-const METRICS: Record<Metric, { label: string; get: (s: ExerciseSessionStats) => number; fmt: (v: number) => string }> = {
-  '1rm': { label: '1RM estimé', get: (s) => s.best1RM, fmt: (v) => `${formatNumber(v, 0)}` },
-  weight: { label: 'Charge max', get: (s) => s.maxWeight, fmt: (v) => `${formatNumber(v, 1)}` },
-  volume: { label: 'Volume', get: (s) => s.volume, fmt: (v) => formatVolume(v) },
-  reps: { label: 'Reps max', get: (s) => s.maxReps, fmt: (v) => `${v}` },
-  distance: { label: 'Distance', get: (s) => s.distanceKm, fmt: (v) => `${formatNumber(v, 1)} km` },
-  duration: { label: 'Durée', get: (s) => s.durationSec, fmt: (v) => formatClock(v) },
-  pace: { label: 'Allure', get: (s) => s.pace ?? 0, fmt: (v) => `${formatClock(v)}/km` },
+// Les valeurs des courbes sont converties dans l'unité choisie (get) puis formatées (fmt).
+const metrics = (): Record<Metric, { label: string; get: (s: ExerciseSessionStats) => number; fmt: (v: number) => string }> => {
+  const u = getUnits()
+  return {
+    '1rm': { label: '1RM estimé', get: (s) => u.w(s.best1RM), fmt: (v) => `${formatNumber(v, 0)}` },
+    weight: { label: 'Charge max', get: (s) => u.w(s.maxWeight), fmt: (v) => `${formatNumber(v, 1)}` },
+    volume: { label: 'Volume', get: (s) => s.volume, fmt: (v) => formatVolume(v) },
+    reps: { label: 'Reps max', get: (s) => s.maxReps, fmt: (v) => `${v}` },
+    distance: { label: 'Distance', get: (s) => u.d(s.distanceKm), fmt: (v) => `${formatNumber(v, 1)} ${u.distance}` },
+    duration: { label: 'Durée', get: (s) => s.durationSec, fmt: (v) => formatClock(v) },
+    pace: { label: 'Allure', get: (s) => (s.pace ? u.pace(s.pace) : 0), fmt: (v) => `${formatClock(v)}/${u.distance}` },
+  }
 }
 
 export default function ExerciseDetail() {
@@ -53,25 +58,27 @@ export default function ExerciseDetail() {
     return [...best.entries()].sort((a, b) => a[0] - b[0])
   }, [sessions])
 
+  const METRICS = metrics()
+  const u = getUnits()
   if (ex === undefined) return <PageHeader title="" back />
   if (ex === null) return <PageHeader title="Exercice introuvable" back />
 
   const max = (f: (s: ExerciseSessionStats) => number) => Math.max(0, ...hist.map(f))
   const records: [string, string][] =
     type === 'weight_reps' ? [
-      ['1RM estimé', `${formatNumber(max((s) => s.best1RM), 1)} kg`],
-      ['Charge max', `${formatNumber(max((s) => s.maxWeight), 2)} kg`],
+      ['1RM estimé', u.fmtW(max((s) => s.best1RM), 1)],
+      ['Charge max', u.fmtW(max((s) => s.maxWeight))],
       ['Meilleur volume', formatVolume(max((s) => s.volume))],
     ] : type === 'bodyweight_reps' ? [
       ['Reps max', `${max((s) => s.maxReps)}`],
-      ['Lest max', `${formatNumber(max((s) => s.maxWeight), 2)} kg`],
+      ['Lest max', u.fmtW(max((s) => s.maxWeight))],
       ['Total reps (séance)', `${max((s) => s.totalReps)}`],
     ] : type === 'duration' ? [
       ['Durée max', formatDuration(max((s) => s.durationSec))],
     ] : [
-      ['Distance max', `${formatNumber(max((s) => s.distanceKm), 2)} km`],
+      ['Distance max', u.fmtD(max((s) => s.distanceKm))],
       ['Durée max', formatDuration(max((s) => s.durationSec))],
-      ['Meilleure allure', (() => { const p = hist.map((s) => s.pace).filter((x): x is number => !!x); return p.length ? `${formatClock(Math.min(...p))}/km` : '—' })()],
+      ['Meilleure allure', (() => { const p = hist.map((s) => s.pace).filter((x): x is number => !!x); return p.length ? `${formatClock(u.pace(Math.min(...p)))}/${u.distance}` : '—' })()],
     ]
 
   const remove = async () => {
@@ -125,7 +132,7 @@ export default function ExerciseDetail() {
                     <div className="text-muted text-xs">Reps</div><div className="text-muted text-xs">Charge</div><div className="text-muted text-xs">1RM estimé</div>
                     {repMax.map(([r, w]) => (
                       <div key={r} className="contents">
-                        <div>{r}</div><div>{formatNumber(w, 2)} kg</div><div className="text-muted">{formatNumber(estimate1RM(w, r), 1)} kg</div>
+                        <div>{r}</div><div>{u.fmtW(w)}</div><div className="text-muted">{u.fmtW(estimate1RM(w, r), 1)}</div>
                       </div>
                     ))}
                   </div>

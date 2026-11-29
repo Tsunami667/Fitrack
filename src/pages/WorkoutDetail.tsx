@@ -5,20 +5,23 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { describeSet } from '../components/ExerciseCard'
 import { Button, Card, PageHeader, Stat } from '../components/ui'
 import { db } from '../db/db'
-import { formatDate, formatDuration, formatNumber, formatTime, formatVolume, uid } from '../lib/format'
+import { formatDate, formatDuration, formatTime, formatVolume, uid } from '../lib/format'
 import { useExerciseMap, useWorkouts } from '../lib/hooks'
 import { detectPRs, estimate1RM, workoutSetCount, workoutVolume, type PersonalRecord } from '../lib/stats'
 import { cloneExercises, useWorkout } from '../store/workout'
+import { getUnits } from '../lib/units'
 import { supersetInfo } from '../lib/superset'
 
 const PR_LABEL: Record<PersonalRecord['kind'], string> = {
   '1RM': '1RM estimé', charge: 'Charge max', reps: 'Reps max', volume: 'Volume', distance: 'Distance', 'durée': 'Durée',
 }
-const prValue = (p: PersonalRecord) =>
-  p.kind === 'reps' ? `${p.value} reps`
-    : p.kind === 'distance' ? `${formatNumber(p.value, 2)} km`
+const prValue = (p: PersonalRecord) => {
+  const u = getUnits()
+  return p.kind === 'reps' ? `${p.value} reps`
+    : p.kind === 'distance' ? u.fmtD(p.value)
       : p.kind === 'durée' ? formatDuration(p.value)
-        : p.kind === 'volume' ? formatVolume(p.value) : `${formatNumber(p.value, 1)} kg`
+        : p.kind === 'volume' ? formatVolume(p.value) : u.fmtW(p.value, 1)
+}
 
 export default function WorkoutDetail() {
   const { id = '' } = useParams()
@@ -113,7 +116,7 @@ export default function WorkoutDetail() {
                     </span>
                     <span className="flex-1">{describeSet(s, type)}</span>
                     {type === 'weight_reps' && s.weight && s.reps && s.kind !== 'warmup' ? (
-                      <span className="text-xs text-muted">1RM ≈ {formatNumber(estimate1RM(s.weight, s.reps), 1)}</span>
+                      <span className="text-xs text-muted">1RM ≈ {getUnits().fmtW(estimate1RM(s.weight, s.reps), 1)}</span>
                     ) : null}
                   </li>
                 ))}

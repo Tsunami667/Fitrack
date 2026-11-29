@@ -21,6 +21,7 @@ Inspirée de Hevy, **entièrement gratuite** (y compris ce qui est payant chez H
 - **Mesures corporelles** : poids, masse grasse, mensurations, avec courbes.
 - **Stats** : séances, volume et durée par semaine, semaines d'affilée, répartition musculaire.
 - **Sauvegarde** : copier-coller dans une note ou fichier JSON.
+- **Unités au choix** : kg ou lb, km ou miles, cm ou pouces (changeables à tout moment, sans perte).
 - **Thème** sombre et sobre par défaut (style Hevy), thème clair disponible.
 
 ## Développement

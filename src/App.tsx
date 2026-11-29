@@ -40,6 +40,8 @@ function ActiveBanner() {
 export default function App() {
   const { pathname } = useLocation()
   const theme = useSettings((s) => s.theme)
+  // Changer d'unité re-rend toutes les pages (les formats lisent l'unité courante).
+  const unitKey = useSettings((s) => `${s.weightUnit}-${s.distanceUnit}-${s.lengthUnit}`)
   useEffect(() => {
     applyTheme(theme)
     const mq = matchMedia('(prefers-color-scheme: dark)')
@@ -54,7 +56,7 @@ export default function App() {
   return (
     <div className="min-h-full flex flex-col">
       <main className={`flex-1 ${showNav ? 'pb-24' : 'pb-28'}`}>
-        <Routes>
+        <Routes key={unitKey}>
           <Route path="/" element={<HomePage />} />
           <Route path="/workout" element={<WorkoutPage />} />
           <Route path="/history" element={<HistoryPage />} />
