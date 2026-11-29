@@ -10,6 +10,8 @@ import HomePage from './pages/Home'
 import Profile from './pages/Profile'
 import RoutineEditor from './pages/RoutineEditor'
 import WorkoutDetail from './pages/WorkoutDetail'
+import WorkoutEditor from './pages/WorkoutEditor'
+import BodyPage from './pages/Body'
 import WorkoutPage from './pages/Workout'
 import { applyTheme, useSettings } from './store/settings'
 import { useWorkout } from './store/workout'
@@ -47,7 +49,7 @@ export default function App() {
   }, [theme])
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
   const inWorkout = pathname === '/workout'
-  const showNav = !inWorkout && !pathname.startsWith('/routines')
+  const showNav = !inWorkout && !pathname.startsWith('/routines') && !pathname.endsWith('/edit')
 
   return (
     <div className="min-h-full flex flex-col">
@@ -57,6 +59,8 @@ export default function App() {
           <Route path="/workout" element={<WorkoutPage />} />
           <Route path="/history" element={<HistoryPage />} />
           <Route path="/history/:id" element={<WorkoutDetail />} />
+          <Route path="/history/:id/edit" element={<WorkoutEditor />} />
+          <Route path="/body" element={<BodyPage />} />
           <Route path="/exercises" element={<Exercises />} />
           <Route path="/exercises/:id" element={<ExerciseDetail />} />
           <Route path="/routines/new" element={<RoutineEditor />} />

@@ -5,18 +5,22 @@ téléphone qui fonctionne hors-ligne. Toutes les données restent sur l'apparei
 
 ## Fonctionnalités
 
-- **Séance en direct** : chrono, ajout d'exercices, séries (charge × reps, poids du corps, durée, distance),
-  types de série (échauffement, dégressive, échec), colonne « Précédent » (toucher pour recopier),
-  minuteur de repos automatique avec vibration et bip, notes. La séance survit à la fermeture de l'app.
-- **Routines** : programmes réutilisables avec objectifs pré-remplis ; « Refaire » une séance ou
-  l'enregistrer en routine.
-- **Bibliothèque** d'environ 75 exercices (muscu et cardio), recherche, filtre par muscle, exercices perso.
-- **Progression** par exercice : courbes (1RM estimé, charge max, volume, reps, distance, allure),
-  records, meilleure charge pour chaque nombre de reps, historique.
-- **Records personnels** détectés automatiquement à la fin de chaque séance.
-- **Stats** : séances, volume et durée par semaine (12 semaines), semaines d'affilée,
-  répartition musculaire sur 30 jours.
-- **Sauvegarde** : copier-coller dans une note (comme Zavio) ou fichier JSON.
+Inspirée de Hevy, **entièrement gratuite** (y compris ce qui est payant chez Hevy).
+
+- **Séance en direct** : chrono, séries (charge × reps, poids du corps, durée, distance), types de série
+  (échauffement, dégressive, échec), colonne « Précédent », minuteur de repos automatique, notes.
+  La séance survit à la fermeture de l'app.
+- **Supersets** : exercices enchaînés, le repos ne démarre qu'après le dernier du groupe.
+- **Records en direct** : trophée sur la série dès qu'un record est battu.
+- **RPE** par série (optionnel).
+- **Calculateur de disques** pour les exercices à la barre.
+- **Routines** : programmes réutilisables, duplication, « Refaire » une séance ou l'enregistrer en routine.
+- **Historique** en liste ou en **calendrier** ; **modification** des séances passées.
+- **Bibliothèque** d'environ 75 exercices (muscu et cardio) et exercices perso illimités.
+- **Progression** par exercice : courbes filtrables (3 mois, 1 an, tout), records, meilleure charge par nombre de reps.
+- **Mesures corporelles** : poids, masse grasse, mensurations, avec courbes.
+- **Stats** : séances, volume et durée par semaine, semaines d'affilée, répartition musculaire.
+- **Sauvegarde** : copier-coller dans une note ou fichier JSON.
 - **Thème** sombre et sobre par défaut (style Hevy), thème clair disponible.
 
 ## Développement

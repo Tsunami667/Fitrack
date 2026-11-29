@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Copy, PartyPopper, Play, Save, Trash2, Trophy } from 'lucide-react'
+import { Copy, PartyPopper, Pencil, Play, Save, Trash2, Trophy } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { describeSet } from '../components/ExerciseCard'
@@ -9,6 +9,7 @@ import { formatDate, formatDuration, formatNumber, formatTime, formatVolume, uid
 import { useExerciseMap, useWorkouts } from '../lib/hooks'
 import { detectPRs, estimate1RM, workoutSetCount, workoutVolume, type PersonalRecord } from '../lib/stats'
 import { cloneExercises, useWorkout } from '../store/workout'
+import { supersetInfo } from '../lib/superset'
 
 const PR_LABEL: Record<PersonalRecord['kind'], string> = {
   '1RM': '1RM estimé', charge: 'Charge max', reps: 'Reps max', volume: 'Volume', distance: 'Distance', 'durée': 'Durée',
@@ -56,7 +57,10 @@ export default function WorkoutDetail() {
   return (
     <>
       <PageHeader title={w.name} back right={
+        <div className="flex">
+        <button onClick={() => nav(`/history/${w.id}/edit`)} className="p-2 rounded-full hover:bg-surface" aria-label="Modifier"><Pencil size={18} /></button>
         <button onClick={remove} className="p-2 text-danger rounded-full hover:bg-surface" aria-label="Supprimer"><Trash2 size={18} /></button>
+        </div>
       } />
       <div className="max-w-2xl mx-auto p-4 space-y-4">
         {justFinished && (
@@ -92,11 +96,13 @@ export default function WorkoutDetail() {
         )}
 
         {w.exercises.map((we) => {
+          const ss = supersetInfo(w.exercises).get(we.id)
           const ex = exercises.get(we.exerciseId)
           const type = ex?.type ?? 'weight_reps'
           let n = 0
           return (
-            <Card key={we.id} className="p-4">
+            <Card key={we.id} className={`p-4 ${ss ? 'border-l-4 border-l-fg/70' : ''} ${ss && !ss.isLast ? '!mb-1' : ''}`}>
+              {ss && <div className="text-[11px] uppercase tracking-wide text-muted font-semibold">Superset {ss.label}</div>}
               <Link to={`/exercises/${we.exerciseId}`} className="font-semibold text-fg">{ex?.name ?? 'Exercice supprimé'}</Link>
               {we.notes && <p className="text-sm text-muted mt-1 whitespace-pre-wrap">{we.notes}</p>}
               <ul className="mt-2 space-y-1">

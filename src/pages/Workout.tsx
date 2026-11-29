@@ -5,8 +5,10 @@ import { ExerciseCard } from '../components/ExerciseCard'
 import { ExercisePicker } from '../components/ExercisePicker'
 import { Button, Empty, Stat } from '../components/ui'
 import { formatClock, formatVolume } from '../lib/format'
-import { useExerciseMap, useNow, usePreviousSets } from '../lib/hooks'
-import { isWorkingSet, setVolume } from '../lib/stats'
+import { useExerciseMap, useNow, usePersonalBests, usePreviousSets } from '../lib/hooks'
+import { isWorkingSet, liveRecordSetIds, setVolume } from '../lib/stats'
+import { supersetInfo } from '../lib/superset'
+import { Trophy } from 'lucide-react'
 import { useWorkout } from '../store/workout'
 
 export default function WorkoutPage() {
@@ -16,6 +18,7 @@ export default function WorkoutPage() {
   const exercises = useExerciseMap()
   const previous = usePreviousSets(a?.exercises.map((we) => we.exerciseId) ?? [])
   const now = useNow()
+  const bests = usePersonalBests()
   const [picker, setPicker] = useState(false)
   const [saving, setSaving] = useState(false)
 
@@ -23,6 +26,12 @@ export default function WorkoutPage() {
   if (!a) return null
 
   const doneSets = a.exercises.flatMap((we) => we.sets).filter((x) => x.done)
+  const ss = supersetInfo(a.exercises)
+  const records = new Map(a.exercises.map((we) => [
+    we.id,
+    liveRecordSetIds(we.sets, exercises.get(we.exerciseId)?.type ?? 'weight_reps', bests.get(we.exerciseId)),
+  ]))
+  const recordCount = [...records.values()].reduce((n, r) => n + r.size, 0)
   const volume = doneSets.filter(isWorkingSet).reduce((acc, x) => acc + setVolume(x), 0)
 
   const finish = async () => {
@@ -56,6 +65,7 @@ export default function WorkoutPage() {
           <Stat label="Durée" value={formatClock((now - a.startedAt) / 1000)} />
           <Stat label="Volume" value={formatVolume(volume)} />
           <Stat label="Séries" value={doneSets.length} />
+          {recordCount > 0 && <Stat label="Records" value={<span className="text-warn flex items-center gap-1"><Trophy size={16} />{recordCount}</span>} />}
         </div>
 
         {a.exercises.length === 0 && (
@@ -63,10 +73,14 @@ export default function WorkoutPage() {
         )}
 
         {a.exercises.map((we, i) => (
+          <div key={we.id} className={ss.get(we.id) && !ss.get(we.id)!.isLast ? '!mb-1' : ''}>
           <ExerciseCard
-            key={we.id} we={we} exercise={exercises.get(we.exerciseId)} previous={previous.get(we.exerciseId)}
+            we={we} exercise={exercises.get(we.exerciseId)} previous={previous.get(we.exerciseId)}
             mode="live" isFirst={i === 0} isLast={i === a.exercises.length - 1}
+            superset={ss.get(we.id)} recordIds={records.get(we.id)}
             h={{
+              onLinkNext: () => s.linkSuperset(we.id),
+              onUnlink: () => s.unlinkSuperset(we.id),
               onUpdateSet: (id, p) => s.updateSet(we.id, id, p),
               onRemoveSet: (id) => s.removeSet(we.id, id),
               onAddSet: () => s.addSet(we.id),
@@ -76,6 +90,7 @@ export default function WorkoutPage() {
               onMove: (d) => s.moveExercise(we.id, d),
             }}
           />
+          </div>
         ))}
 
         <Button variant="secondary" className="w-full" onClick={() => setPicker(true)}>

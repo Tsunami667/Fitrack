@@ -43,6 +43,8 @@ export interface WorkoutExercise {
   sets: SetEntry[]
   notes?: string
   restSec: number
+  /** Exercices consécutifs partageant le même identifiant = superset. */
+  supersetId?: string
 }
 
 export interface Workout {
@@ -61,4 +63,18 @@ export interface Routine {
   exercises: WorkoutExercise[]
   createdAt: number
   updatedAt: number
+}
+
+export interface BodyMeasurement {
+  id: string
+  date: number
+  weightKg?: number
+  bodyFatPct?: number
+  waistCm?: number
+  chestCm?: number
+  armCm?: number
+  thighCm?: number
+  hipsCm?: number
+  neckCm?: number
+  notes?: string
 }

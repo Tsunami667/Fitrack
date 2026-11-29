@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Pencil, Trash2, Trophy } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Segmented, TrendLine } from '../components/Charts'
+import { RANGE_OPTIONS, Segmented, TrendLine, inRange, type Range } from '../components/Charts'
 import { describeSet } from '../components/ExerciseCard'
 import { ExerciseForm } from '../components/ExerciseForm'
 import { Card, Empty, PageHeader } from '../components/ui'
@@ -36,6 +36,7 @@ export default function ExerciseDetail() {
         : type === 'duration' ? ['duration']
           : ['distance', 'duration', 'pace']
   const [metric, setMetric] = useState<Metric | null>(null)
+  const [range, setRange] = useState<Range>('all')
   const m = metric && metricsFor.includes(metric) ? metric : metricsFor[0]
 
   const hist = useMemo(() => exerciseHistory(workouts ?? [], id), [workouts, id])
@@ -100,9 +101,10 @@ export default function ExerciseDetail() {
               {metricsFor.length > 1 && (
                 <Segmented value={m} onChange={setMetric} options={metricsFor.map((k) => ({ value: k, label: METRICS[k].label }))} />
               )}
+              <Segmented value={range} onChange={setRange} options={RANGE_OPTIONS} />
               <TrendLine
                 name={METRICS[m].label} format={METRICS[m].fmt}
-                data={hist.map((s) => ({ x: formatShortDate(s.date), y: Math.round(METRICS[m].get(s) * 10) / 10 }))}
+                data={hist.filter((s) => inRange(s.date, range)).map((s) => ({ x: formatShortDate(s.date), y: Math.round(METRICS[m].get(s) * 10) / 10 }))}
               />
             </Card>
 

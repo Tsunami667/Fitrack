@@ -1,8 +1,11 @@
-import { ArrowDown, ArrowUp, Check, MoreVertical, Plus, StickyNote, Timer, Trash2, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, Calculator, Check, Link2, Link2Off, MoreVertical, Plus, StickyNote, Timer, Trash2, Trophy, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Exercise, SetEntry, SetKind, WorkoutExercise } from '../db/types'
 import { formatClock, formatNumber, parseNum } from '../lib/format'
+import type { SupersetInfo } from '../lib/superset'
+import { useSettings } from '../store/settings'
+import { PlateCalculator } from './PlateCalculator'
 
 const KIND_ORDER: SetKind[] = ['normal', 'warmup', 'drop', 'failure']
 const KIND_BADGE: Record<SetKind, { label: string; cls: string; title: string }> = {
@@ -16,7 +19,7 @@ export function describeSet(s: SetEntry | undefined, type: Exercise['type']): st
   if (!s) return '—'
   switch (type) {
     case 'weight_reps':
-      return s.weight != null || s.reps != null ? `${formatNumber(s.weight ?? 0, 2)} kg × ${s.reps ?? 0}` : '—'
+      return s.weight != null || s.reps != null ? `${formatNumber(s.weight ?? 0, 2)} kg × ${s.reps ?? 0}${s.rpe ? ` @${formatNumber(s.rpe, 1)}` : ''}` : '—'
     case 'bodyweight_reps':
       return s.reps != null ? `${s.weight ? `+${formatNumber(s.weight, 2)} kg × ` : ''}${s.reps} reps` : '—'
     case 'duration':
@@ -83,31 +86,46 @@ export interface ExerciseCardHandlers {
   onUpdate: (patch: Partial<WorkoutExercise>) => void
   onRemove: () => void
   onMove: (dir: -1 | 1) => void
+  onLinkNext?: () => void
+  onUnlink?: () => void
 }
 
-export function ExerciseCard({ we, exercise, previous, mode, isFirst, isLast, h }: {
+export function ExerciseCard({ we, exercise, previous, mode, isFirst, isLast, h, superset, recordIds }: {
   we: WorkoutExercise
   exercise?: Exercise
   previous?: SetEntry[]
+  /** live = séance en cours ; template = routine ou modification d'une séance passée. */
   mode: 'live' | 'template'
   isFirst: boolean
   isLast: boolean
   h: ExerciseCardHandlers
+  superset?: SupersetInfo
+  /** Séries qui battent un record (affichées avec un trophée). */
+  recordIds?: Set<string>
 }) {
   const [menu, setMenu] = useState(false)
+  const [plates, setPlates] = useState(false)
+  const showRpe = useSettings((s) => s.showRpe) && (exercise?.type ?? 'weight_reps') !== 'distance_duration'
   const [showNotes, setShowNotes] = useState(!!we.notes)
   const type = exercise?.type ?? 'weight_reps'
   const live = mode === 'live'
   let workingIdx = 0
 
-  const cols =
-    type === 'duration' ? 'grid-cols-[2rem_1fr_5.5rem_2.25rem_1.5rem]'
-      : 'grid-cols-[2rem_1fr_4rem_3.5rem_2.25rem_1.5rem]'
+  const cols = {
+    gridTemplateColumns: [
+      '2rem', 'minmax(0,1fr)',
+      ...(type === 'duration' ? ['5.5rem'] : ['3.75rem', '3.25rem']),
+      ...(showRpe ? ['2.5rem'] : []),
+      '2.25rem', '1.5rem',
+    ].join(' '),
+  }
+  const lastWeight = [...we.sets].reverse().find((s) => s.weight)?.weight
 
   return (
-    <div className="bg-surface rounded-2xl border border-line/60 overflow-visible">
+    <div className={`bg-surface border border-line/60 overflow-visible ${superset ? `border-l-4 border-l-fg/70 ${superset.isFirst ? 'rounded-t-2xl' : 'rounded-t-md'} ${superset.isLast ? 'rounded-b-2xl' : 'rounded-b-md'}` : 'rounded-2xl'}`}>
       <div className="flex items-start gap-2 px-4 pt-3 pb-2">
         <div className="flex-1 min-w-0">
+          {superset && <div className="text-[11px] uppercase tracking-wide text-muted font-semibold">Superset {superset.label}</div>}
           <Link to={`/exercises/${we.exerciseId}`} className="font-semibold text-fg truncate block">
             {exercise?.name ?? 'Exercice supprimé'}
           </Link>
@@ -129,8 +147,11 @@ export function ExerciseCard({ we, exercise, previous, mode, isFirst, isLast, h 
           {menu && (
             <>
               <div className="fixed inset-0 z-30" onClick={() => setMenu(false)} />
-              <div className="absolute right-0 top-9 z-40 w-52 bg-surface-2 border border-line rounded-xl shadow-xl py-1 text-sm">
+              <div className="absolute right-0 top-9 z-40 w-60 bg-surface-2 border border-line rounded-xl shadow-xl py-1 text-sm">
                 <MenuItem icon={<StickyNote size={16} />} onClick={() => { setShowNotes(true); setMenu(false) }}>Ajouter une note</MenuItem>
+                {!isLast && h.onLinkNext && <MenuItem icon={<Link2 size={16} />} onClick={() => { h.onLinkNext?.(); setMenu(false) }}>Superset avec le suivant</MenuItem>}
+                {superset && h.onUnlink && <MenuItem icon={<Link2Off size={16} />} onClick={() => { h.onUnlink?.(); setMenu(false) }}>Retirer du superset</MenuItem>}
+                {type === 'weight_reps' && <MenuItem icon={<Calculator size={16} />} onClick={() => { setPlates(true); setMenu(false) }}>Calculateur de disques</MenuItem>}
                 {!isFirst && <MenuItem icon={<ArrowUp size={16} />} onClick={() => { h.onMove(-1); setMenu(false) }}>Monter</MenuItem>}
                 {!isLast && <MenuItem icon={<ArrowDown size={16} />} onClick={() => { h.onMove(1); setMenu(false) }}>Descendre</MenuItem>}
                 <MenuItem icon={<Trash2 size={16} />} danger onClick={() => { setMenu(false); h.onRemove() }}>Retirer l'exercice</MenuItem>
@@ -151,13 +172,14 @@ export function ExerciseCard({ we, exercise, previous, mode, isFirst, isLast, h 
       )}
 
       <div className="px-2 pb-2">
-        <div className={`grid ${cols} gap-1.5 items-center px-2 py-1 text-[11px] uppercase tracking-wide text-muted`}>
+        <div style={cols} className="grid gap-1.5 items-center px-2 py-1 text-[11px] uppercase tracking-wide text-muted">
           <div className="text-center">Série</div>
-          <div>{live ? 'Précédent' : ''}</div>
+          <div className="truncate">{live ? (showRpe ? 'Préc.' : 'Précédent') : ''}</div>
           {type === 'weight_reps' && <><div className="text-center">kg</div><div className="text-center">Reps</div></>}
           {type === 'bodyweight_reps' && <><div className="text-center">+kg</div><div className="text-center">Reps</div></>}
           {type === 'distance_duration' && <><div className="text-center">km</div><div className="text-center">Durée</div></>}
           {type === 'duration' && <div className="text-center">Durée</div>}
+          {showRpe && <div className="text-center">RPE</div>}
           <div className="text-center">{live ? <Check size={14} className="mx-auto" /> : ''}</div>
           <div />
         </div>
@@ -167,13 +189,13 @@ export function ExerciseCard({ we, exercise, previous, mode, isFirst, isLast, h 
           const prev = previous?.[i]
           const done = live && s.done
           return (
-            <div key={s.id} className={`grid ${cols} gap-1.5 items-center px-2 py-1 rounded-lg ${done ? 'bg-success/15' : ''}`}>
+            <div key={s.id} style={cols} className={`grid gap-1.5 items-center px-2 py-1 rounded-lg ${done ? 'bg-success/15' : ''}`}>
               <button
                 title={`${badge.title} (toucher pour changer)`}
                 onClick={() => h.onUpdateSet(s.id, { kind: KIND_ORDER[(KIND_ORDER.indexOf(s.kind) + 1) % KIND_ORDER.length] })}
-                className={`text-center font-semibold text-sm ${badge.cls}`}
+                className={`flex justify-center font-semibold text-sm ${recordIds?.has(s.id) ? 'text-warn' : badge.cls}`}
               >
-                {badge.label || n}
+                {recordIds?.has(s.id) ? <Trophy size={16} aria-label="Record" /> : badge.label || n}
               </button>
               <button
                 disabled={!live || !prev}
@@ -197,6 +219,10 @@ export function ExerciseCard({ we, exercise, previous, mode, isFirst, isLast, h 
                 </>
               )}
               {type === 'duration' && <DurationInput value={s.durationSec} onChange={(v) => h.onUpdateSet(s.id, { durationSec: v })} />}
+              {showRpe && (
+                <NumInput value={s.rpe} placeholder="–" className="text-sm"
+                  onChange={(v) => h.onUpdateSet(s.id, { rpe: v == null ? undefined : Math.min(10, Math.max(1, v)) })} />
+              )}
               {live ? (
                 <button
                   onClick={() => {
@@ -218,6 +244,7 @@ export function ExerciseCard({ we, exercise, previous, mode, isFirst, isLast, h 
             </div>
           )
         })}
+        <PlateCalculator open={plates} onClose={() => setPlates(false)} initialWeight={lastWeight} />
         <button onClick={h.onAddSet} className="mt-1 w-full flex items-center justify-center gap-1.5 py-2 rounded-lg bg-surface-2 text-sm font-medium hover:bg-line">
           <Plus size={16} /> Ajouter une série
         </button>

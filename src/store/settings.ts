@@ -8,6 +8,8 @@ interface SettingsState {
   defaultRestSec: number
   autoStartRest: boolean
   vibrate: boolean
+  showRpe: boolean
+  barWeight: number
   set: (p: Partial<Omit<SettingsState, 'set'>>) => void
 }
 
@@ -18,6 +20,8 @@ export const useSettings = create<SettingsState>()(
       defaultRestSec: 90,
       autoStartRest: true,
       vibrate: true,
+      showRpe: false,
+      barWeight: 20,
       set: (p) => set(p),
     }),
     { name: 'fitrack-settings' },

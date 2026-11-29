@@ -4,6 +4,7 @@ import { db } from '../db/db'
 import type { Routine, SetEntry, Workout, WorkoutExercise } from '../db/types'
 import { defaultWorkoutName, uid } from '../lib/format'
 import { useSettings } from './settings'
+import { linkWithNext, normalizeSupersets, supersetInfo, unlink } from '../lib/superset'
 
 export interface ActiveWorkout {
   id: string
@@ -25,6 +26,8 @@ interface WorkoutState {
   addExercises: (exerciseIds: string[]) => void
   removeExercise: (weId: string) => void
   moveExercise: (weId: string, dir: -1 | 1) => void
+  linkSuperset: (weId: string) => void
+  unlinkSuperset: (weId: string) => void
   updateExercise: (weId: string, patch: Partial<WorkoutExercise>) => void
   addSet: (weId: string) => void
   updateSet: (weId: string, setId: string, patch: Partial<SetEntry>) => void
@@ -93,7 +96,9 @@ export const useWorkout = create<WorkoutState>()(
           ],
         })),
 
-        removeExercise: (weId) => patch((a) => ({ ...a, exercises: a.exercises.filter((we) => we.id !== weId) })),
+        removeExercise: (weId) => patch((a) => ({ ...a, exercises: normalizeSupersets(a.exercises.filter((we) => we.id !== weId)) })),
+        linkSuperset: (weId) => patch((a) => ({ ...a, exercises: linkWithNext(a.exercises, weId) })),
+        unlinkSuperset: (weId) => patch((a) => ({ ...a, exercises: unlink(a.exercises, weId) })),
 
         moveExercise: (weId, dir) => patch((a) => {
           const i = a.exercises.findIndex((we) => we.id === weId)
@@ -101,7 +106,7 @@ export const useWorkout = create<WorkoutState>()(
           if (i < 0 || j < 0 || j >= a.exercises.length) return a
           const list = [...a.exercises]
           ;[list[i], list[j]] = [list[j], list[i]]
-          return { ...a, exercises: list }
+          return { ...a, exercises: normalizeSupersets(list) }
         }),
 
         updateExercise: (weId, p) => patch((a) => mapEx(a, weId, (we) => ({ ...we, ...p }))),
@@ -127,7 +132,9 @@ export const useWorkout = create<WorkoutState>()(
           if (!we || !s) return
           const done = !s.done
           get().updateSet(weId, setId, { done })
-          if (done && useSettings.getState().autoStartRest && we.restSec > 0) get().startRest(we.restSec)
+          // Dans un superset, le repos ne démarre qu'après le dernier exercice du groupe.
+          const ss = supersetInfo(a.exercises).get(weId)
+          if (done && useSettings.getState().autoStartRest && we.restSec > 0 && (!ss || ss.isLast)) get().startRest(we.restSec)
         },
 
         startRest: (sec) => set({ rest: { endsAt: Date.now() + sec * 1000, total: sec } }),

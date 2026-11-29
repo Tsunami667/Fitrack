@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useSettings } from '../store/settings'
 import { db } from '../db/db'
 import type { Exercise, SetEntry, Workout } from '../db/types'
+import { personalBestsByExercise, type PersonalBests } from './stats'
 
 export function useExercises(): Exercise[] | undefined {
   return useLiveQuery(() => db.exercises.orderBy('name').toArray(), [])
@@ -61,4 +62,10 @@ export function useThemeColors() {
     return { accent: v('--accent'), muted: v('--muted'), line: v('--line'), card: v('--field'), fg: v('--fg') }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [theme, dark])
+}
+
+/** Records par exercice sur toutes les séances enregistrées. */
+export function usePersonalBests(): Map<string, PersonalBests> {
+  const workouts = useWorkouts()
+  return useMemo(() => personalBestsByExercise(workouts ?? []), [workouts])
 }

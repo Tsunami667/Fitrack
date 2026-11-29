@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Exercise, SetEntry, Workout } from '../db/types'
-import { detectPRs, estimate1RM, exerciseHistory, startOfWeek, weekStreak, weeklyBuckets, workoutVolume } from './stats'
+import { detectPRs, liveRecordSetIds, personalBestsByExercise, estimate1RM, exerciseHistory, startOfWeek, weekStreak, weeklyBuckets, workoutVolume } from './stats'
 
 const bench: Exercise = { id: 'bench', name: 'Bench', muscle: 'pectoraux', equipment: 'barre', type: 'weight_reps', custom: false }
 const pullup: Exercise = { id: 'pullup', name: 'Pull-up', muscle: 'dos', equipment: 'poids-du-corps', type: 'bodyweight_reps', custom: false }
@@ -78,5 +78,17 @@ describe('semaines', () => {
     const b = weeklyBuckets([w], 4, now)
     expect(b).toHaveLength(4)
     expect(b[3]).toMatchObject({ workouts: 1, volume: 500 })
+  })
+})
+
+describe('records en direct', () => {
+  it('ne signale que la série qui bat le record, pas les suivantes identiques', () => {
+    const past = workout('p', 1, [['bench', [set(80, 5)]]])
+    const bests = personalBestsByExercise([past]).get('bench')
+    const sets = [set(80, 5), set(85, 5), set(85, 5), set(60, 12, { kind: 'warmup' })]
+    expect([...liveRecordSetIds(sets, 'weight_reps', bests)]).toEqual([sets[1].id])
+  })
+  it("ne signale rien pour un exercice jamais fait", () => {
+    expect(liveRecordSetIds([set(100, 5)], 'weight_reps', undefined).size).toBe(0)
   })
 })

@@ -1,4 +1,7 @@
-import { ClipboardCopy, ClipboardPaste, Download, Upload } from 'lucide-react'
+import { ChevronRight, ClipboardCopy, ClipboardPaste, Download, Ruler, Upload } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { db } from '../db/db'
 import { useMemo, useRef, useState } from 'react'
 import { Bars, Segmented } from '../components/Charts'
 import { Card, PageHeader } from '../components/ui'
@@ -16,6 +19,7 @@ export default function Profile() {
   const settings = useSettings()
   const [chart, setChart] = useState<Chart>('workouts')
   const fileRef = useRef<HTMLInputElement>(null)
+  const lastWeight = useLiveQuery(() => db.measurements.orderBy('date').reverse().filter((m) => m.weightKg != null).first(), [])
 
   const weeks = useMemo(() => weeklyBuckets(workouts, 12), [workouts])
   const muscles = useMemo(() => {
@@ -91,6 +95,15 @@ export default function Profile() {
           ))}
         </div>
 
+        <Link to="/body" className="flex items-center gap-3 bg-surface rounded-2xl border border-line/60 p-4">
+          <div className="w-10 h-10 rounded-full bg-surface-2 flex items-center justify-center"><Ruler size={18} /></div>
+          <div className="flex-1">
+            <div className="font-semibold">Mesures corporelles</div>
+            <div className="text-xs text-muted">{lastWeight?.weightKg != null ? `Dernier poids : ${formatNumber(lastWeight.weightKg, 1)} kg` : 'Poids, masse grasse, mensurations'}</div>
+          </div>
+          <ChevronRight size={18} className="text-muted" />
+        </Link>
+
         <Card className="p-4 space-y-3">
           <div className="font-semibold">12 dernières semaines</div>
           <Segmented value={chart} onChange={setChart} options={[
@@ -138,6 +151,7 @@ export default function Profile() {
             </select>
           </label>
           <Toggle label="Lancer le minuteur à chaque série validée" checked={settings.autoStartRest} onChange={(v) => settings.set({ autoStartRest: v })} />
+          <Toggle label="Afficher la colonne RPE (effort perçu 1-10)" checked={settings.showRpe} onChange={(v) => settings.set({ showRpe: v })} />
           <Toggle label="Vibrer à la fin du repos" checked={settings.vibrate} onChange={(v) => settings.set({ vibrate: v })} />
         </Card>
 

@@ -179,3 +179,60 @@ export function setsPerMuscle(workouts: Workout[], exercises: Map<string, Exerci
   }
   return out
 }
+
+export interface PersonalBests {
+  best1RM: number
+  maxWeight: number
+  maxReps: number
+  maxDuration: number
+  maxDistance: number
+}
+
+const emptyBests = (): PersonalBests => ({ best1RM: 0, maxWeight: 0, maxReps: 0, maxDuration: 0, maxDistance: 0 })
+
+/** Meilleures performances par série, toutes séances confondues. Absent = exercice jamais fait. */
+export function personalBestsByExercise(workouts: Workout[]): Map<string, PersonalBests> {
+  const map = new Map<string, PersonalBests>()
+  for (const w of workouts) for (const we of w.exercises) {
+    for (const s of we.sets) {
+      if (!isWorkingSet(s)) continue
+      const b = map.get(we.exerciseId) ?? emptyBests()
+      absorbSet(b, s)
+      map.set(we.exerciseId, b)
+    }
+  }
+  return map
+}
+
+export function absorbSet(b: PersonalBests, s: SetEntry) {
+  b.best1RM = Math.max(b.best1RM, estimate1RM(s.weight ?? 0, s.reps ?? 0))
+  b.maxWeight = Math.max(b.maxWeight, s.weight ?? 0)
+  b.maxReps = Math.max(b.maxReps, s.reps ?? 0)
+  b.maxDuration = Math.max(b.maxDuration, s.durationSec ?? 0)
+  b.maxDistance = Math.max(b.maxDistance, s.distanceKm ?? 0)
+}
+
+/** La série bat-elle un record ? (comparaison stricte avec les meilleures valeurs connues) */
+export function isRecordSet(s: SetEntry, type: Exercise['type'], b: PersonalBests): boolean {
+  if (!isWorkingSet(s)) return false
+  const gt = (v: number | undefined, ref: number) => (v ?? 0) > ref + 1e-9 && (v ?? 0) > 0
+  switch (type) {
+    case 'weight_reps': return gt(estimate1RM(s.weight ?? 0, s.reps ?? 0), b.best1RM) || gt(s.weight, b.maxWeight)
+    case 'bodyweight_reps': return gt(s.reps, b.maxReps) || (!!s.weight && gt(s.weight, b.maxWeight))
+    case 'duration': return gt(s.durationSec, b.maxDuration)
+    case 'distance_duration': return gt(s.distanceKm, b.maxDistance)
+  }
+}
+
+/** Ids des séries qui battent un record, en tenant compte des séries précédentes de la même séance. */
+export function liveRecordSetIds(sets: SetEntry[], type: Exercise['type'], prior: PersonalBests | undefined): Set<string> {
+  const out = new Set<string>()
+  if (!prior) return out
+  const running = { ...prior }
+  for (const s of sets) {
+    if (!isWorkingSet(s)) continue
+    if (isRecordSet(s, type, running)) out.add(s.id)
+    absorbSet(running, s)
+  }
+  return out
+}

@@ -1,11 +1,12 @@
 import Dexie, { type Table } from 'dexie'
-import type { Exercise, Routine, Workout } from './types'
+import type { BodyMeasurement, Exercise, Routine, Workout } from './types'
 import { SEED_EXERCISES } from './seed'
 
 export class FitrackDB extends Dexie {
   exercises!: Table<Exercise, string>
   workouts!: Table<Workout, string>
   routines!: Table<Routine, string>
+  measurements!: Table<BodyMeasurement, string>
 
   constructor() {
     super('fitrack')
@@ -13,6 +14,9 @@ export class FitrackDB extends Dexie {
       exercises: 'id, name, muscle',
       workouts: 'id, startedAt',
       routines: 'id, name, updatedAt',
+    })
+    this.version(2).stores({
+      measurements: 'id, date',
     })
     // Les exercices de base sont (ré)insérés sans écraser les perso.
     this.on('ready', async () => {
@@ -32,6 +36,7 @@ export interface BackupFile {
   exercises: Exercise[]
   workouts: Workout[]
   routines: Routine[]
+  measurements?: BodyMeasurement[]
 }
 
 export async function exportData(): Promise<BackupFile> {
@@ -42,14 +47,16 @@ export async function exportData(): Promise<BackupFile> {
     exercises: await db.exercises.filter((e) => e.custom).toArray(),
     workouts: await db.workouts.toArray(),
     routines: await db.routines.toArray(),
+    measurements: await db.measurements.toArray(),
   }
 }
 
 export async function importData(data: BackupFile) {
   if (data?.app !== 'fitrack') throw new Error('Fichier de sauvegarde invalide')
-  await db.transaction('rw', db.exercises, db.workouts, db.routines, async () => {
+  await db.transaction('rw', [db.exercises, db.workouts, db.routines, db.measurements], async () => {
     await db.exercises.bulkPut(data.exercises ?? [])
     await db.workouts.bulkPut(data.workouts ?? [])
     await db.routines.bulkPut(data.routines ?? [])
+    await db.measurements.bulkPut(data.measurements ?? [])
   })
 }

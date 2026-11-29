@@ -62,3 +62,13 @@ export function Segmented<T extends string>({ value, options, onChange }: {
     </div>
   )
 }
+
+export type Range = '3m' | '1y' | 'all'
+export const RANGE_OPTIONS: { value: Range; label: string }[] = [
+  { value: '3m', label: '3 mois' }, { value: '1y', label: '1 an' }, { value: 'all', label: 'Tout' },
+]
+export function inRange(ts: number, range: Range, now = Date.now()): boolean {
+  if (range === 'all') return true
+  const days = range === '3m' ? 91 : 365
+  return ts >= now - days * 86400000
+}
