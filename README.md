@@ -16,7 +16,8 @@ téléphone qui fonctionne hors-ligne. Toutes les données restent sur l'apparei
 - **Records personnels** détectés automatiquement à la fin de chaque séance.
 - **Stats** : séances, volume et durée par semaine (12 semaines), semaines d'affilée,
   répartition musculaire sur 30 jours.
-- **Sauvegarde** : export et import JSON.
+- **Sauvegarde** : copier-coller dans une note (comme Zavio) ou fichier JSON.
+- **Thème** clair / sombre (automatique ou manuel), palette et police de Zavio.
 
 ## Développement
 
@@ -27,9 +28,11 @@ npm test           # tests unitaires (logique de stats/records)
 npm run build      # build de production dans dist/
 ```
 
+Déploiement : voir `LISEZ-MOI.txt` (GitHub Pages, automatique à chaque push sur `main`).
+
 Stack : React 18, TypeScript, Vite, Tailwind CSS 4, Dexie (IndexedDB), Zustand, Recharts, vite-plugin-pwa.
 
 ## Installer sur téléphone
 
-Déployer `dist/` sur un hébergeur statique en HTTPS (Vercel, Netlify, GitHub Pages…), ouvrir l'URL
-sur le téléphone, puis « Ajouter à l'écran d'accueil ».
+Une fois en ligne (GitHub Pages, voir `LISEZ-MOI.txt`), ouvrir l'URL
+sur le téléphone puis « Ajouter à l'écran d'accueil ». Thème clair/sombre automatique.

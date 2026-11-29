@@ -1,4 +1,4 @@
-import { Download, Upload } from 'lucide-react'
+import { ClipboardCopy, ClipboardPaste, Download, Upload } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { Bars, Segmented } from '../components/Charts'
 import { Card, PageHeader } from '../components/ui'
@@ -6,7 +6,7 @@ import { exportData, importData, type BackupFile } from '../db/db'
 import { MUSCLE_LABELS, formatClock, formatDuration, formatNumber, formatShortDate, formatVolume } from '../lib/format'
 import { useExerciseMap, useWorkouts } from '../lib/hooks'
 import { setsPerMuscle, weekStreak, weeklyBuckets, workoutVolume } from '../lib/stats'
-import { useSettings } from '../store/settings'
+import { useSettings, type Theme } from '../store/settings'
 
 type Chart = 'workouts' | 'volume' | 'duration'
 
@@ -47,16 +47,32 @@ export default function Profile() {
     a.click()
     URL.revokeObjectURL(a.href)
   }
-  const doImport = async (f: File) => {
+  const copyBackup = async () => {
+    const text = JSON.stringify(await exportData())
     try {
-      const data = JSON.parse(await f.text()) as BackupFile
-      await importData(data)
-      alert(`Import terminé : ${data.workouts.length} séances, ${data.routines.length} routines.`)
-    } catch (e) {
-      alert(`Import impossible : ${(e as Error).message}`)
+      await navigator.clipboard.writeText(text)
+      alert('Sauvegarde copiée. Colle-la dans une note pour la garder en lieu sûr.')
+    } catch {
+      prompt('Copie ce texte et garde-le dans une note :', text)
     }
   }
-
+  const pasteBackup = async () => {
+    let text = ''
+    try { text = await navigator.clipboard.readText() } catch { /* lecture refusée */ }
+    if (!text.trim().startsWith('{')) text = prompt('Colle ici le texte de ta sauvegarde :') ?? ''
+    if (text.trim()) await restore(text)
+  }
+  const restore = async (text: string) => {
+    try {
+      const data = JSON.parse(text) as BackupFile
+      if (!confirm(`Restaurer ${data.workouts?.length ?? 0} séances et ${data.routines?.length ?? 0} routines ? Les éléments déjà présents sont conservés.`)) return
+      await importData(data)
+      alert(`Restauration terminée : ${data.workouts.length} séances, ${data.routines.length} routines.`)
+    } catch (e) {
+      alert(`Restauration impossible : ${e instanceof SyntaxError ? 'texte de sauvegarde invalide' : (e as Error).message}`)
+    }
+  }
+  const doImport = async (f: File) => restore(await f.text())
   return (
     <>
       <PageHeader title="Profil & stats" />
@@ -102,6 +118,17 @@ export default function Profile() {
         <Card className="p-4 space-y-4">
           <div className="font-semibold">Réglages</div>
           <label className="flex items-center justify-between gap-3">
+            <span className="text-sm">Thème</span>
+            <select
+              value={settings.theme} onChange={(e) => settings.set({ theme: e.target.value as Theme })}
+              className="bg-surface-2 rounded-lg px-3 py-1.5 outline-none"
+            >
+              <option value="system">Automatique</option>
+              <option value="light">Clair</option>
+              <option value="dark">Sombre</option>
+            </select>
+          </label>
+          <label className="flex items-center justify-between gap-3">
             <span className="text-sm">Repos par défaut</span>
             <select
               value={settings.defaultRestSec} onChange={(e) => settings.set({ defaultRestSec: Number(e.target.value) })}
@@ -116,13 +143,21 @@ export default function Profile() {
 
         <Card className="p-4 space-y-3">
           <div className="font-semibold">Données</div>
-          <p className="text-xs text-muted">Tout est stocké sur cet appareil. Exporte régulièrement une sauvegarde pour ne rien perdre ou changer de téléphone.</p>
+          <p className="text-xs text-muted">Tout est stocké uniquement sur cet appareil. Fais régulièrement une sauvegarde : copie-la dans une note, ou exporte un fichier.</p>
           <div className="grid grid-cols-2 gap-3">
+            <button onClick={copyBackup} className="flex items-center justify-center gap-2 bg-accent text-on-accent font-medium rounded-xl py-2.5 text-sm"><ClipboardCopy size={16} />Copier</button>
+            <button onClick={pasteBackup} className="flex items-center justify-center gap-2 bg-surface-2 rounded-xl py-2.5 text-sm"><ClipboardPaste size={16} />Restaurer</button>
             <button onClick={doExport} className="flex items-center justify-center gap-2 bg-surface-2 rounded-xl py-2.5 text-sm"><Download size={16} />Exporter</button>
             <button onClick={() => fileRef.current?.click()} className="flex items-center justify-center gap-2 bg-surface-2 rounded-xl py-2.5 text-sm"><Upload size={16} />Importer</button>
           </div>
           <input ref={fileRef} type="file" accept="application/json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) doImport(f); e.target.value = '' }} />
         </Card>
+
+        <div className="flex justify-center gap-4 text-xs text-muted pt-2">
+          <a href="confidentialite.html" className="underline">Confidentialité</a>
+          <a href="conditions.html" className="underline">Conditions d'utilisation</a>
+          <span>v{__APP_VERSION__}</span>
+        </div>
       </div>
     </>
   )
@@ -134,7 +169,7 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
       <span className="text-sm">{label}</span>
       <button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)}
         className={`w-11 h-6 rounded-full relative transition shrink-0 ${checked ? 'bg-accent' : 'bg-line'}`}>
-        <span className={`absolute top-0.5 w-5 h-5 bg-white rounded-full transition-all ${checked ? 'left-5.5' : 'left-0.5'}`} />
+        <span className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-all ${checked ? 'left-5.5' : 'left-0.5'}`} />
       </button>
     </label>
   )

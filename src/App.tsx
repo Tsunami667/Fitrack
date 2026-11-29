@@ -11,7 +11,9 @@ import Profile from './pages/Profile'
 import RoutineEditor from './pages/RoutineEditor'
 import WorkoutDetail from './pages/WorkoutDetail'
 import WorkoutPage from './pages/Workout'
+import { applyTheme, useSettings } from './store/settings'
 import { useWorkout } from './store/workout'
+import { useEffect } from 'react'
 
 const tabs = [
   { to: '/', label: 'Accueil', icon: Home },
@@ -26,7 +28,7 @@ function ActiveBanner() {
   const now = useNow()
   if (!active) return null
   return (
-    <button onClick={() => nav('/workout')} className="w-full bg-accent text-white flex items-center justify-between px-4 py-2 text-sm">
+    <button onClick={() => nav('/workout')} className="w-full bg-accent text-on-accent flex items-center justify-between px-4 py-2 text-sm">
       <span className="font-medium truncate">{active.name}</span>
       <span className="tabular-nums">{formatClock((now - active.startedAt) / 1000)} · Reprendre</span>
     </button>
@@ -35,6 +37,15 @@ function ActiveBanner() {
 
 export default function App() {
   const { pathname } = useLocation()
+  const theme = useSettings((s) => s.theme)
+  useEffect(() => {
+    applyTheme(theme)
+    const mq = matchMedia('(prefers-color-scheme: dark)')
+    const on = () => applyTheme(theme)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [theme])
+  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
   const inWorkout = pathname === '/workout'
   const showNav = !inWorkout && !pathname.startsWith('/routines')
 

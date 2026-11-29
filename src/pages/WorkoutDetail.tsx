@@ -102,7 +102,7 @@ export default function WorkoutDetail() {
               <ul className="mt-2 space-y-1">
                 {we.sets.map((s) => (
                   <li key={s.id} className="flex items-center gap-3 text-sm">
-                    <span className={`w-6 text-center font-semibold ${s.kind === 'warmup' ? 'text-warn' : s.kind === 'drop' ? 'text-purple-400' : s.kind === 'failure' ? 'text-danger' : 'text-muted'}`}>
+                    <span className={`w-6 text-center font-semibold ${s.kind === 'warmup' ? 'text-warn' : s.kind === 'drop' ? 'text-drop' : s.kind === 'failure' ? 'text-danger' : 'text-muted'}`}>
                       {s.kind === 'warmup' ? 'É' : s.kind === 'drop' ? 'D' : s.kind === 'failure' ? 'X' : ++n}
                     </span>
                     <span className="flex-1">{describeSet(s, type)}</span>

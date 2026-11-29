@@ -48,8 +48,8 @@ export function Sheet({ open, onClose, title, children, full }: {
 export function Button({ variant = 'primary', className = '', ...p }:
   React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'ghost' | 'danger' }) {
   const styles = {
-    primary: 'bg-accent text-white hover:bg-accent/90',
-    secondary: 'bg-surface-2 text-white hover:bg-line',
+    primary: 'bg-accent text-on-accent hover:bg-accent/90',
+    secondary: 'bg-surface-2 text-fg hover:bg-line',
     ghost: 'text-accent hover:bg-surface',
     danger: 'bg-danger/15 text-danger hover:bg-danger/25',
   }[variant]
@@ -69,7 +69,7 @@ export function Empty({ icon, title, children }: { icon: ReactNode; title: strin
   return (
     <div className="text-center py-12 px-6 text-muted">
       <div className="mx-auto mb-3 w-12 h-12 rounded-full bg-surface flex items-center justify-center">{icon}</div>
-      <div className="font-medium text-white mb-1">{title}</div>
+      <div className="font-medium text-fg mb-1">{title}</div>
       <div className="text-sm">{children}</div>
     </div>
   )

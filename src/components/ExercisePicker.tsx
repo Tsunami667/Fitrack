@@ -16,7 +16,7 @@ export function MuscleChips({ value, onChange }: { value: MuscleGroup | 'all'; o
         <button
           key={m}
           onClick={() => onChange(m)}
-          className={`shrink-0 px-3 py-1.5 rounded-full text-sm border ${value === m ? 'bg-accent border-accent text-white' : 'border-line text-muted'}`}
+          className={`shrink-0 px-3 py-1.5 rounded-full text-sm border ${value === m ? 'bg-accent border-accent text-on-accent' : 'border-line text-muted'}`}
         >
           {m === 'all' ? 'Tous' : MUSCLE_LABELS[m]}
         </button>
@@ -74,7 +74,7 @@ export function ExercisePicker({ open, onClose, onPick, multi = true }: {
           return (
             <li key={e.id}>
               <button onClick={() => toggle(e.id)} className={`w-full flex items-center gap-3 px-4 py-3 text-left ${on ? 'bg-accent/10' : ''}`}>
-                <div className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${on ? 'bg-accent text-white' : 'bg-surface-2 text-muted'}`}>
+                <div className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${on ? 'bg-accent text-on-accent' : 'bg-surface-2 text-muted'}`}>
                   {on ? <Check size={18} /> : e.name.slice(0, 2).toUpperCase()}
                 </div>
                 <div className="min-w-0">

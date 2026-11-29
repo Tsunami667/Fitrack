@@ -6,9 +6,9 @@ import { formatClock, formatNumber, parseNum } from '../lib/format'
 
 const KIND_ORDER: SetKind[] = ['normal', 'warmup', 'drop', 'failure']
 const KIND_BADGE: Record<SetKind, { label: string; cls: string; title: string }> = {
-  normal: { label: '', cls: 'text-white', title: 'Normale' },
+  normal: { label: '', cls: 'text-fg', title: 'Normale' },
   warmup: { label: 'É', cls: 'text-warn', title: 'Échauffement' },
-  drop: { label: 'D', cls: 'text-purple-400', title: 'Dégressive' },
+  drop: { label: 'D', cls: 'text-drop', title: 'Dégressive' },
   failure: { label: 'X', cls: 'text-danger', title: 'Échec' },
 }
 
@@ -206,7 +206,7 @@ export function ExerciseCard({ we, exercise, previous, mode, isFirst, isLast, h 
                     }
                     h.onToggleSet?.(s.id)
                   }}
-                  className={`h-8 rounded-lg flex items-center justify-center ${s.done ? 'bg-success text-white' : 'bg-surface-2 text-muted'}`}
+                  className={`h-8 rounded-lg flex items-center justify-center ${s.done ? 'bg-success text-on-accent' : 'bg-surface-2 text-muted'}`}
                   aria-label="Valider la série"
                 >
                   <Check size={18} />

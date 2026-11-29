@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useMemo, useState } from 'react'
+import { useSettings } from '../store/settings'
 import { db } from '../db/db'
 import type { Exercise, SetEntry, Workout } from '../db/types'
 
@@ -42,4 +43,22 @@ export function useNow(ms = 1000): number {
     return () => clearInterval(t)
   }, [ms])
   return now
+}
+
+/** Couleurs du thème courant (pour les graphiques SVG qui n'acceptent pas les variables CSS). */
+export function useThemeColors() {
+  const theme = useSettings((s) => s.theme)
+  const [dark, setDark] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches)
+  useEffect(() => {
+    const mq = matchMedia('(prefers-color-scheme: dark)')
+    const on = () => setDark(mq.matches)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
+  return useMemo(() => {
+    const cs = getComputedStyle(document.documentElement)
+    const v = (n: string) => cs.getPropertyValue(n).trim()
+    return { accent: v('--accent'), muted: v('--muted'), line: v('--line'), card: v('--field'), fg: v('--fg') }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [theme, dark])
 }

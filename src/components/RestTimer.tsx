@@ -29,7 +29,7 @@ export function RestTimer() {
   const now = useNow(250)
   const fired = useRef<number | null>(null)
 
-  const remaining = rest ? Math.ceil((rest.endsAt - now) / 1000) : 0
+  const remaining = rest ? Math.min(rest.total, Math.ceil((rest.endsAt - now) / 1000)) : 0
 
   useEffect(() => {
     if (!rest || remaining > 0 || fired.current === rest.endsAt) return

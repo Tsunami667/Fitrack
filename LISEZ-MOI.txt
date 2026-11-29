@@ -1,0 +1,23 @@
+FITRACK
+=======
+Application de suivi de musculation et de cardio (PWA, fonctionne hors-ligne).
+Toutes les données restent sur le téléphone.
+
+Mise en ligne (une seule fois)
+1. Sur GitHub : dépôt Fitrack > Settings > Pages > Source : « GitHub Actions ».
+2. Fusionne la branche de travail dans « main ».
+3. Attends 1 à 2 minutes (onglet « Actions ») : l'app est en ligne sur
+   https://tsunami667.github.io/Fitrack/
+
+Mises à jour
+Chaque modification poussée sur « main » est construite et publiée automatiquement.
+Contrairement à Zavio, il n'y a pas de fichiers à glisser à la main.
+Sur l'iPhone, ferme et rouvre l'appli 2 fois pour voir la nouvelle version.
+
+Domaine perso (facultatif, comme zaviomoney.com)
+Settings > Pages > Custom domain, puis crée un fichier public/CNAME contenant le domaine.
+
+Installer sur le téléphone
+Ouvre l'adresse dans Safari (iPhone) ou Chrome (Android) > « Ajouter à l'écran d'accueil ».
+
+Sauvegarde : Profil > Données > Copier (à coller dans une note). Restauration : Profil > Données > Restaurer.
