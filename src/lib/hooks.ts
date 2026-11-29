@@ -48,9 +48,9 @@ export function useNow(ms = 1000): number {
 /** Couleurs du thème courant (pour les graphiques SVG qui n'acceptent pas les variables CSS). */
 export function useThemeColors() {
   const theme = useSettings((s) => s.theme)
-  const [dark, setDark] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches)
+  const [dark, setDark] = useState(() => matchMedia('(prefers-color-scheme: light)').matches)
   useEffect(() => {
-    const mq = matchMedia('(prefers-color-scheme: dark)')
+    const mq = matchMedia('(prefers-color-scheme: light)')
     const on = () => setDark(mq.matches)
     mq.addEventListener('change', on)
     return () => mq.removeEventListener('change', on)

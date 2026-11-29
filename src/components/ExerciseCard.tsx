@@ -108,7 +108,7 @@ export function ExerciseCard({ we, exercise, previous, mode, isFirst, isLast, h 
     <div className="bg-surface rounded-2xl border border-line/60 overflow-visible">
       <div className="flex items-start gap-2 px-4 pt-3 pb-2">
         <div className="flex-1 min-w-0">
-          <Link to={`/exercises/${we.exerciseId}`} className="font-semibold text-accent truncate block">
+          <Link to={`/exercises/${we.exerciseId}`} className="font-semibold text-fg truncate block">
             {exercise?.name ?? 'Exercice supprimé'}
           </Link>
           <button

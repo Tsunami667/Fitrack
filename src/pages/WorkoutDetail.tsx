@@ -97,7 +97,7 @@ export default function WorkoutDetail() {
           let n = 0
           return (
             <Card key={we.id} className="p-4">
-              <Link to={`/exercises/${we.exerciseId}`} className="font-semibold text-accent">{ex?.name ?? 'Exercice supprimé'}</Link>
+              <Link to={`/exercises/${we.exerciseId}`} className="font-semibold text-fg">{ex?.name ?? 'Exercice supprimé'}</Link>
               {we.notes && <p className="text-sm text-muted mt-1 whitespace-pre-wrap">{we.notes}</p>}
               <ul className="mt-2 space-y-1">
                 {we.sets.map((s) => (

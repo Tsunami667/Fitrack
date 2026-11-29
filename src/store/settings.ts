@@ -14,7 +14,7 @@ interface SettingsState {
 export const useSettings = create<SettingsState>()(
   persist(
     (set) => ({
-      theme: 'system',
+      theme: 'dark',
       defaultRestSec: 90,
       autoStartRest: true,
       vibrate: true,
@@ -27,8 +27,7 @@ export const useSettings = create<SettingsState>()(
 /** Applique le thème choisi sur <html data-theme> et la barre de statut. */
 export function applyTheme(theme: Theme) {
   const root = document.documentElement
-  if (theme === 'system') root.removeAttribute('data-theme')
-  else root.setAttribute('data-theme', theme)
+  root.setAttribute('data-theme', theme)
   const bg = getComputedStyle(root).getPropertyValue('--bg').trim()
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg)
 }

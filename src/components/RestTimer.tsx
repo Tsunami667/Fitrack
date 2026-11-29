@@ -52,7 +52,7 @@ export function RestTimer() {
           <div className="text-2xl font-bold tabular-nums">{formatClock(remaining)}</div>
         </div>
         <button onClick={() => adjust(15)} className="px-3 py-2 rounded-lg bg-surface text-sm">+15</button>
-        <button onClick={stop} className="px-3 py-2 rounded-lg bg-accent text-sm font-medium">Passer</button>
+        <button onClick={stop} className="px-3 py-2 rounded-lg bg-accent text-on-accent text-sm font-semibold">Passer</button>
       </div>
     </div>
   )

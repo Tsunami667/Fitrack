@@ -17,7 +17,7 @@ téléphone qui fonctionne hors-ligne. Toutes les données restent sur l'apparei
 - **Stats** : séances, volume et durée par semaine (12 semaines), semaines d'affilée,
   répartition musculaire sur 30 jours.
 - **Sauvegarde** : copier-coller dans une note (comme Zavio) ou fichier JSON.
-- **Thème** clair / sombre (automatique ou manuel), palette et police de Zavio.
+- **Thème** sombre et sobre par défaut (style Hevy), thème clair disponible.
 
 ## Développement
 
@@ -35,4 +35,4 @@ Stack : React 18, TypeScript, Vite, Tailwind CSS 4, Dexie (IndexedDB), Zustand, 
 ## Installer sur téléphone
 
 Une fois en ligne (GitHub Pages, voir `LISEZ-MOI.txt`), ouvrir l'URL
-sur le téléphone puis « Ajouter à l'écran d'accueil ». Thème clair/sombre automatique.
+sur le téléphone puis « Ajouter à l'écran d'accueil ».

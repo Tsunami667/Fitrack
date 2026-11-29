@@ -123,9 +123,9 @@ export default function Profile() {
               value={settings.theme} onChange={(e) => settings.set({ theme: e.target.value as Theme })}
               className="bg-surface-2 rounded-lg px-3 py-1.5 outline-none"
             >
-              <option value="system">Automatique</option>
-              <option value="light">Clair</option>
               <option value="dark">Sombre</option>
+              <option value="light">Clair</option>
+              <option value="system">Comme le téléphone</option>
             </select>
           </label>
           <label className="flex items-center justify-between gap-3">
@@ -168,7 +168,7 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
     <label className="flex items-center justify-between gap-3 cursor-pointer">
       <span className="text-sm">{label}</span>
       <button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)}
-        className={`w-11 h-6 rounded-full relative transition shrink-0 ${checked ? 'bg-accent' : 'bg-line'}`}>
+        className={`w-11 h-6 rounded-full relative transition shrink-0 ${checked ? 'bg-success' : 'bg-line'}`}>
         <span className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-all ${checked ? 'left-5.5' : 'left-0.5'}`} />
       </button>
     </label>
