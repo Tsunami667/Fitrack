@@ -19,11 +19,10 @@ export class FitrackDB extends Dexie {
     this.version(2).stores({
       measurements: 'id, date',
     })
-    // Les exercices de base sont (ré)insérés sans écraser les perso.
+    // Les exercices de base sont insérés et remis à jour (corrections de la bibliothèque) ;
+    // les exercices perso ont un autre identifiant et ne sont jamais touchés.
     this.on('ready', async () => {
-      const existing = new Set(await this.exercises.toCollection().primaryKeys())
-      const missing = SEED_EXERCISES.filter((e) => !existing.has(e.id))
-      if (missing.length) await this.exercises.bulkAdd(missing)
+      await this.exercises.bulkPut(SEED_EXERCISES)
     })
   }
 }

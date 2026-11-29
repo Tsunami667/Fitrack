@@ -81,11 +81,11 @@ const defs: Def[] = [
   ['Tapis de course', 'cardio', 'machine', 'distance_duration'],
   ['Vélo', 'cardio', 'aucun', 'distance_duration'],
   ['Vélo d\'appartement', 'cardio', 'machine', 'distance_duration'],
-  ['Rameur', 'cardio', 'machine', 'distance_duration'],
-  ['Elliptique', 'cardio', 'machine', 'distance_duration'],
-  ['Natation', 'cardio', 'aucun', 'distance_duration'],
+  ['Rameur', 'cardio', 'machine', 'distance_duration', ['dos', 'quadriceps', 'ischios', 'biceps']],
+  ['Elliptique', 'cardio', 'machine', 'distance_duration', ['quadriceps', 'fessiers', 'dos', 'epaules']],
+  ['Natation', 'cardio', 'aucun', 'distance_duration', ['dos', 'epaules', 'pectoraux', 'triceps']],
   ['Marche', 'cardio', 'aucun', 'distance_duration'],
-  ['Corde à sauter', 'cardio', 'autre', 'duration'],
+  ['Corde à sauter', 'cardio', 'autre', 'duration', ['mollets', 'quadriceps']],
   ['Escalier (stepper)', 'cardio', 'machine', 'duration'],
 ]
 

@@ -180,7 +180,7 @@ export default function Profile() {
           <a href="conditions.html" className="underline">Conditions d'utilisation</a>
           <span>v{__APP_VERSION__}</span>
         </div>
-        <p className="text-center text-[11px] text-muted/70">Photos d'exercices : free-exercise-db (domaine public).</p>
+        <p className="text-center text-[11px] text-muted/70">Photos d'exercices : free-exercise-db (domaine public) et Wikimedia Commons (auteurs crédités sous chaque photo). Schémas musculaires : react-native-body-highlighter (MIT).</p>
       </div>
     </>
   )
