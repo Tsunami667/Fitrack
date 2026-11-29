@@ -19,6 +19,12 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,
+        // Les photos ne sont pas pré-téléchargées (≈2 Mo) : elles sont gardées hors-ligne une fois vues.
+        runtimeCaching: [{
+          urlPattern: /\/exercises\/.*\.webp$/,
+          handler: 'CacheFirst',
+          options: { cacheName: 'exercise-photos', expiration: { maxEntries: 300 } },
+        }],
       },
       manifest: {
         name: 'Fitrack',

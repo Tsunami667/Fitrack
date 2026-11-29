@@ -180,6 +180,7 @@ export default function Profile() {
           <a href="conditions.html" className="underline">Conditions d'utilisation</a>
           <span>v{__APP_VERSION__}</span>
         </div>
+        <p className="text-center text-[11px] text-muted/70">Photos d'exercices : free-exercise-db (domaine public).</p>
       </div>
     </>
   )

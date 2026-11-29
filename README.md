@@ -16,7 +16,7 @@ Inspirée de Hevy, **entièrement gratuite** (y compris ce qui est payant chez H
 - **Calculateur de disques** pour les exercices à la barre.
 - **Routines** : programmes réutilisables, duplication, « Refaire » une séance ou l'enregistrer en routine.
 - **Historique** en liste ou en **calendrier** ; **modification** des séances passées.
-- **Bibliothèque** d'environ 75 exercices (muscu et cardio) et exercices perso illimités, avec **carte des muscles ciblés** (principal en rouge, secondaires en rouge clair).
+- **Bibliothèque** d'environ 75 exercices (muscu et cardio) et exercices perso illimités, avec **photos du mouvement** (départ / arrivée en alternance) et **carte des muscles ciblés** (principal en rouge, secondaires en rouge clair).
 - **Progression** par exercice : courbes filtrables (3 mois, 1 an, tout), records, meilleure charge par nombre de reps.
 - **Mesures corporelles** : poids, masse grasse, mensurations, avec courbes.
 - **Stats** : séances, volume et durée par semaine, semaines d'affilée, répartition musculaire.
@@ -41,3 +41,9 @@ Stack : React 18, TypeScript, Vite, Tailwind CSS 4, Dexie (IndexedDB), Zustand, 
 
 Une fois en ligne (GitHub Pages, voir `LISEZ-MOI.txt`), ouvrir l'URL
 sur le téléphone puis « Ajouter à l'écran d'accueil ».
+
+## Crédits
+
+Photos d'exercices : [free-exercise-db](https://github.com/yuhonas/free-exercise-db), issues de
+[exercises.json](https://github.com/wrkout/exercises.json), publiées dans le domaine public (Unlicense).
+Elles sont compressées en WebP dans `public/exercises/` ; la liste des exercices illustrés est dans `src/db/photos.ts`.

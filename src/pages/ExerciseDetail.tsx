@@ -6,6 +6,7 @@ import { RANGE_OPTIONS, Segmented, TrendLine, inRange, type Range } from '../com
 import { describeSet } from '../components/ExerciseCard'
 import { ExerciseForm } from '../components/ExerciseForm'
 import { MuscleMap } from '../components/MuscleMap'
+import { ExercisePhoto } from '../components/ExercisePhoto'
 import { Card, Empty, PageHeader } from '../components/ui'
 import { db } from '../db/db'
 import { EQUIPMENT_LABELS, MUSCLE_LABELS, formatClock, formatDuration, formatNumber, formatShortDate, formatVolume, relativeDay } from '../lib/format'
@@ -97,6 +98,7 @@ export default function ExerciseDetail() {
         </div>
       )} />
       <div className="max-w-2xl mx-auto p-4 space-y-4">
+        <ExercisePhoto exerciseId={ex.id} name={ex.name} />
         <Card className="p-4">
           <MuscleMap exercise={ex} />
         </Card>
