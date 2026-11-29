@@ -1,6 +1,7 @@
 import Dexie, { type Table } from 'dexie'
 import type { BodyMeasurement, Exercise, Routine, Workout } from './types'
 import { SEED_EXERCISES } from './seed'
+import { settingsForBackup, settingsFromBackup, useSettings, type BackupSettings } from '../store/settings'
 
 export class FitrackDB extends Dexie {
   exercises!: Table<Exercise, string>
@@ -37,6 +38,8 @@ export interface BackupFile {
   workouts: Workout[]
   routines: Routine[]
   measurements?: BodyMeasurement[]
+  /** Réglages (unités, barres par exercice…). Absent des sauvegardes plus anciennes. */
+  settings?: BackupSettings
 }
 
 export async function exportData(): Promise<BackupFile> {
@@ -48,6 +51,7 @@ export async function exportData(): Promise<BackupFile> {
     workouts: await db.workouts.toArray(),
     routines: await db.routines.toArray(),
     measurements: await db.measurements.toArray(),
+    settings: settingsForBackup(useSettings.getState()),
   }
 }
 
@@ -59,4 +63,5 @@ export async function importData(data: BackupFile) {
     await db.routines.bulkPut(data.routines ?? [])
     await db.measurements.bulkPut(data.measurements ?? [])
   })
+  if (data.settings) useSettings.getState().set(settingsFromBackup(useSettings.getState(), data.settings))
 }

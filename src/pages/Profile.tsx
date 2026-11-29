@@ -70,9 +70,10 @@ export default function Profile() {
   const restore = async (text: string) => {
     try {
       const data = JSON.parse(text) as BackupFile
-      if (!confirm(`Restaurer ${data.workouts?.length ?? 0} séances et ${data.routines?.length ?? 0} routines ? Les éléments déjà présents sont conservés.`)) return
+      const withSettings = data.settings ? ', tes réglages (unités, barres…)' : ''
+      if (!confirm(`Restaurer ${data.workouts?.length ?? 0} séances, ${data.routines?.length ?? 0} routines${withSettings} ? Les séances déjà présentes sont conservées.`)) return
       await importData(data)
-      alert(`Restauration terminée : ${data.workouts.length} séances, ${data.routines.length} routines.`)
+      alert(`Restauration terminée : ${data.workouts?.length ?? 0} séances, ${data.routines?.length ?? 0} routines${data.settings ? ' et tes réglages' : ''}.`)
     } catch (e) {
       alert(`Restauration impossible : ${e instanceof SyntaxError ? 'texte de sauvegarde invalide' : (e as Error).message}`)
     }
