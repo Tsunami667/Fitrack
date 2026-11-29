@@ -4,14 +4,17 @@ Application de suivi de musculation et de cardio (PWA, fonctionne hors-ligne).
 Toutes les données restent sur le téléphone.
 
 Mise en ligne (une seule fois)
-1. Sur GitHub : dépôt Fitrack > Settings > Pages > Source : « GitHub Actions ».
-2. Fusionne la branche de travail dans « main ».
-3. Attends 1 à 2 minutes (onglet « Actions ») : l'app est en ligne sur
-   https://tsunami667.github.io/Fitrack/
+1. Pousse sur « main » : l'action GitHub compile l'app et la dépose dans la branche « gh-pages ».
+2. Sur GitHub : Settings > Pages > « Deploy from a branch » > branche « gh-pages », dossier « / (root) ».
+3. L'app est en ligne sur https://tsunami667.github.io/Fitrack/
+
+Pourquoi pas « main » directement comme Zavio ?
+Zavio est un index.html écrit à la main, lisible tel quel. Fitrack est en React et doit être
+compilé : « main » contient le code source, « gh-pages » contient l'app prête à l'emploi.
+Ne modifie pas « gh-pages » à la main, elle est régénérée à chaque mise à jour.
 
 Mises à jour
-Chaque modification poussée sur « main » est construite et publiée automatiquement.
-Contrairement à Zavio, il n'y a pas de fichiers à glisser à la main.
+Chaque modification poussée sur « main » est compilée et publiée automatiquement (1 à 2 min).
 Sur l'iPhone, ferme et rouvre l'appli 2 fois pour voir la nouvelle version.
 
 Domaine perso (facultatif, comme zaviomoney.com)
