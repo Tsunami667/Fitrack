@@ -247,7 +247,7 @@ export function ExerciseCard({ we, exercise, previous, mode, isFirst, isLast, h,
             </div>
           )
         })}
-        <PlateCalculator open={plates} onClose={() => setPlates(false)} initialWeight={lastWeight} />
+        <PlateCalculator open={plates} onClose={() => setPlates(false)} initialWeight={lastWeight} exerciseId={we.exerciseId} />
         <button onClick={h.onAddSet} className="mt-1 w-full flex items-center justify-center gap-1.5 py-2 rounded-lg bg-surface-2 text-sm font-medium hover:bg-line">
           <Plus size={16} /> Ajouter une série
         </button>

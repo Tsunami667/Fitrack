@@ -8,11 +8,14 @@ import { Sheet } from './ui'
 const PLATE_HEIGHT: Record<number, number> = { 45: 100, 35: 92, 25: 100, 20: 92, 15: 82, 10: 70, 5: 56, 2.5: 44, 1.25: 36 }
 
 /** initialWeight en kg ; le calcul se fait dans l'unité choisie (disques en kg ou en lb). */
-export function PlateCalculator({ open, onClose, initialWeight }: { open: boolean; onClose: () => void; initialWeight?: number }) {
+export function PlateCalculator({ open, onClose, initialWeight, exerciseId }: {
+  open: boolean; onClose: () => void; initialWeight?: number; exerciseId: string
+}) {
   const u = useUnits()
   const bars = BARS[u.weight]
-  const storedBar = useSettings((s) => s.barWeight)
-  const bar = bars.includes(storedBar) ? storedBar : bars[0]
+  const barByExercise = useSettings((s) => s.barByExercise)
+  const storedBar = barByExercise[exerciseId]?.[u.weight]
+  const bar = storedBar != null && bars.includes(storedBar) ? storedBar : bars[0]
   const setSettings = useSettings((s) => s.set)
   const [raw, setRaw] = useState('')
   useEffect(() => { if (open) setRaw(initialWeight ? String(u.w(initialWeight)).replace('.', ',') : '') }, [open, initialWeight])
@@ -33,7 +36,9 @@ export function PlateCalculator({ open, onClose, initialWeight }: { open: boolea
           </label>
           <label>
             <span className="text-xs text-muted">Barre</span>
-            <select value={bar} onChange={(e) => setSettings({ barWeight: Number(e.target.value) })}
+            <select value={bar} onChange={(e) => setSettings({
+              barByExercise: { ...barByExercise, [exerciseId]: { ...barByExercise[exerciseId], [u.weight]: Number(e.target.value) } },
+            })}
               className="block text-2xl font-bold bg-surface-2 rounded-xl px-3 py-2 outline-none">
               {bars.map((b) => <option key={b} value={b}>{b} {u.weight}</option>)}
             </select>
@@ -61,7 +66,7 @@ export function PlateCalculator({ open, onClose, initialWeight }: { open: boolea
             <div className="text-sm text-warn mt-1">Charge la plus proche : {formatNumber(r.achieved, 2)} {u.weight} (il manque {formatNumber(r.remainder, 2)} {u.weight})</div>
           )}
         </div>
-        <p className="text-xs text-muted text-center">Disques disponibles : {PLATES[u.weight].map((p) => formatNumber(p, 2)).join(', ')} {u.weight}</p>
+        <p className="text-xs text-muted text-center">Barre mémorisée pour cet exercice.<br />Disques disponibles : {PLATES[u.weight].map((p) => formatNumber(p, 2)).join(', ')} {u.weight}</p>
       </div>
     </Sheet>
   )

@@ -9,8 +9,8 @@ interface SettingsState {
   autoStartRest: boolean
   vibrate: boolean
   showRpe: boolean
-  /** Poids de la barre, dans l'unité de poids choisie. */
-  barWeight: number
+  /** Barre choisie par exercice, mémorisée séparément en kg et en lb. */
+  barByExercise: Record<string, { kg?: number; lb?: number }>
   weightUnit: 'kg' | 'lb'
   distanceUnit: 'km' | 'mi'
   lengthUnit: 'cm' | 'in'
@@ -25,7 +25,7 @@ export const useSettings = create<SettingsState>()(
       autoStartRest: true,
       vibrate: true,
       showRpe: false,
-      barWeight: 20,
+      barByExercise: {},
       weightUnit: 'kg',
       distanceUnit: 'km',
       lengthUnit: 'cm',
