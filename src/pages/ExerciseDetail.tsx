@@ -5,6 +5,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { RANGE_OPTIONS, Segmented, TrendLine, inRange, type Range } from '../components/Charts'
 import { describeSet } from '../components/ExerciseCard'
 import { ExerciseForm } from '../components/ExerciseForm'
+import { MuscleMap } from '../components/MuscleMap'
 import { Card, Empty, PageHeader } from '../components/ui'
 import { db } from '../db/db'
 import { EQUIPMENT_LABELS, MUSCLE_LABELS, formatClock, formatDuration, formatNumber, formatShortDate, formatVolume, relativeDay } from '../lib/format'
@@ -96,6 +97,9 @@ export default function ExerciseDetail() {
         </div>
       )} />
       <div className="max-w-2xl mx-auto p-4 space-y-4">
+        <Card className="p-4">
+          <MuscleMap exercise={ex} />
+        </Card>
         <div className="text-sm text-muted">
           {MUSCLE_LABELS[ex.muscle]}{ex.secondary?.length ? ` (+ ${ex.secondary.map((s) => MUSCLE_LABELS[s]).join(', ')})` : ''} · {EQUIPMENT_LABELS[ex.equipment]}
         </div>

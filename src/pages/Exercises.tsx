@@ -2,6 +2,7 @@ import { Plus, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ExerciseForm } from '../components/ExerciseForm'
+import { MuscleThumb } from '../components/MuscleMap'
 import { MuscleChips, useFilteredExercises } from '../components/ExercisePicker'
 import { PageHeader } from '../components/ui'
 import type { MuscleGroup } from '../db/types'
@@ -45,9 +46,7 @@ export default function Exercises() {
             return (
               <li key={e.id}>
                 <Link to={`/exercises/${e.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-surface">
-                  <div className="w-10 h-10 rounded-full bg-surface-2 text-muted flex items-center justify-center text-xs font-bold shrink-0">
-                    {e.name.slice(0, 2).toUpperCase()}
-                  </div>
+                  <MuscleThumb exercise={e} className="w-12 h-12" />
                   <div className="min-w-0 flex-1">
                     <div className="truncate">{e.name}</div>
                     <div className="text-xs text-muted">{MUSCLE_LABELS[e.muscle]} · {EQUIPMENT_LABELS[e.equipment]}{e.custom ? ' · perso' : ''}</div>

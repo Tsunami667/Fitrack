@@ -4,6 +4,7 @@ import type { MuscleGroup } from '../db/types'
 import { EQUIPMENT_LABELS, MUSCLE_LABELS } from '../lib/format'
 import { useExercises } from '../lib/hooks'
 import { ExerciseForm } from './ExerciseForm'
+import { MuscleThumb } from './MuscleMap'
 import { Button, Sheet } from './ui'
 
 export const normalize = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
@@ -74,9 +75,9 @@ export function ExercisePicker({ open, onClose, onPick, multi = true }: {
           return (
             <li key={e.id}>
               <button onClick={() => toggle(e.id)} className={`w-full flex items-center gap-3 px-4 py-3 text-left ${on ? 'bg-accent/10' : ''}`}>
-                <div className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${on ? 'bg-accent text-on-accent' : 'bg-surface-2 text-muted'}`}>
-                  {on ? <Check size={18} /> : e.name.slice(0, 2).toUpperCase()}
-                </div>
+                {on
+                  ? <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 bg-accent text-on-accent"><Check size={20} /></div>
+                  : <MuscleThumb exercise={e} className="w-12 h-12" />}
                 <div className="min-w-0">
                   <div className="truncate">{e.name}</div>
                   <div className="text-xs text-muted">{MUSCLE_LABELS[e.muscle]} · {EQUIPMENT_LABELS[e.equipment]}{e.custom ? ' · perso' : ''}</div>
