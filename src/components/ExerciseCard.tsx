@@ -2,7 +2,7 @@ import { ArrowDown, ArrowUp, Calculator, Check, Link2, Link2Off, MoreVertical, P
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Exercise, SetEntry, SetKind, WorkoutExercise } from '../db/types'
-import { formatClock, formatNumber, parseNum } from '../lib/format'
+import { formatClock, formatNumber, parseNum, restOptionsWith } from '../lib/format'
 import { getUnits, useUnits } from '../lib/units'
 import type { SupersetInfo } from '../lib/superset'
 import { useSettings } from '../store/settings'
@@ -132,16 +132,17 @@ export function ExerciseCard({ we, exercise, previous, mode, isFirst, isLast, h,
           <Link to={`/exercises/${we.exerciseId}`} className="font-semibold text-fg truncate block">
             {exercise?.name ?? 'Exercice supprimé'}
           </Link>
-          <button
-            onClick={() => {
-              const v = prompt('Temps de repos (secondes, 0 = désactivé)', String(we.restSec))
-              const n = v != null ? parseNum(v) : undefined
-              if (n != null) h.onUpdate({ restSec: Math.max(0, Math.round(n)) })
-            }}
-            className="text-xs text-muted flex items-center gap-1 mt-0.5"
-          >
+          <label className="relative text-xs text-muted flex items-center gap-1 mt-0.5 w-fit cursor-pointer">
             <Timer size={12} /> Repos : {we.restSec ? formatClock(we.restSec) : 'désactivé'}
-          </button>
+            {/* Sélecteur natif invisible par-dessus le libellé : la roue de sélection du téléphone s'ouvre au toucher. */}
+            <select
+              aria-label="Temps de repos" value={we.restSec}
+              onChange={(e) => h.onUpdate({ restSec: Number(e.target.value) })}
+              className="absolute inset-0 opacity-0 cursor-pointer"
+            >
+              {restOptionsWith(we.restSec).map((s) => <option key={s} value={s}>{s ? formatClock(s) : 'Désactivé'}</option>)}
+            </select>
+          </label>
         </div>
         <div className="relative">
           <button onClick={() => setMenu((m) => !m)} className="p-1.5 -mr-1.5 rounded-full hover:bg-surface-2" aria-label="Options">

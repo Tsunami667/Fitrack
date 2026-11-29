@@ -6,7 +6,7 @@ import { useMemo, useRef, useState } from 'react'
 import { Bars, Segmented } from '../components/Charts'
 import { Card, PageHeader } from '../components/ui'
 import { exportData, importData, type BackupFile } from '../db/db'
-import { MUSCLE_LABELS, formatClock, formatDuration, formatNumber, formatShortDate, formatVolume } from '../lib/format'
+import { MUSCLE_LABELS, restOptionsWith, formatClock, formatDuration, formatNumber, formatShortDate, formatVolume } from '../lib/format'
 import { useExerciseMap, useWorkouts } from '../lib/hooks'
 import { setsPerMuscle, weekStreak, weeklyBuckets, workoutVolume } from '../lib/stats'
 import { useSettings, type Theme } from '../store/settings'
@@ -155,7 +155,7 @@ export default function Profile() {
               value={settings.defaultRestSec} onChange={(e) => settings.set({ defaultRestSec: Number(e.target.value) })}
               className="bg-surface-2 rounded-lg px-3 py-1.5 outline-none"
             >
-              {[0, 30, 45, 60, 90, 120, 150, 180, 240, 300].map((s) => <option key={s} value={s}>{s ? formatClock(s) : 'Désactivé'}</option>)}
+              {restOptionsWith(settings.defaultRestSec).map((s) => <option key={s} value={s}>{s ? formatClock(s) : 'Désactivé'}</option>)}
             </select>
           </label>
           <Toggle label="Lancer le minuteur à chaque série validée" checked={settings.autoStartRest} onChange={(v) => settings.set({ autoStartRest: v })} />

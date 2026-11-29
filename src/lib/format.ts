@@ -88,3 +88,10 @@ export const TYPE_LABELS: Record<string, string> = {
   duration: 'Durée',
   distance_duration: 'Distance + durée',
 }
+
+/** Temps de repos proposés : désactivé, puis toutes les 15 s jusqu'à 5:00. */
+export const REST_OPTIONS = [0, ...Array.from({ length: 20 }, (_, i) => (i + 1) * 15)]
+
+/** Options de repos, en gardant une valeur hors palier déjà enregistrée. */
+export const restOptionsWith = (current: number) =>
+  REST_OPTIONS.includes(current) ? REST_OPTIONS : [...REST_OPTIONS, current].sort((a, b) => a - b)
