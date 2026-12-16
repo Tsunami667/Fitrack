@@ -34,9 +34,17 @@ const metaOf = s => { const part = s.split(/\s[:;(]|[;(]|,\s/)[0].trim(); return
 
 widget = {
   layout: 2,
-  initialState: { edition: null, url: null, points: [], board: {}, lede: "" },
+  initialState: { edition: null, url: null, points: [], board: {}, lede: "", force: false },
   refreshMinutes: 60,
   async load(ctx) {
+    // The edition comes out each evening between 22:30 and 22:50, Paris time. Before it is due, nothing is fetched. While a due edition is missing, at most 1 check an hour.
+    const now = ctx.now, p = {};
+    for (const { type, value } of formatOf("en-US", { timeZone: "Europe/Paris", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date(now))) p[type] = +value;
+    const due = dayAt(p.year, p.month, p.day) - (p.hour * 60 + p.minute >= 22 * 60 + 50 ? 0 : 1), have = ctx.state.edition ? dayOf(ctx.state.edition) : -Infinity;
+    if (!ctx.state.force && have >= due) return;
+    if (!ctx.state.force && now - storage.get("checked", 0) < 55 * 60000) return;
+    ctx.state.force = false;
+    storage.set("checked", now);
     const r = await fetch(BASE);
     if (!r.ok) throw new Error("HTTP " + r.status + " for the archive: " + (await r.text()).slice(0, 200));
     const home = await r.text(), link = /class="latest"\s+href="(editions\/(\d{4}-\d{2}-\d{2})\.html)"/.exec(home);
@@ -52,7 +60,7 @@ widget = {
     ctx.state.lede = clean((/<p class="lede">([\s\S]*?)<\/p>/.exec(html) || [])[1]);
   },
   leftOut: { small: ["refresh"] },
-  actions: { async refresh(ctx) { await widget.load(ctx); } },
+  actions: { async refresh(ctx) { ctx.state.force = true; await widget.load(ctx); } },
   render(ctx) {
     const W = ctx.width, H = ctx.height, f = ctx.family, w = W - 40, s = ctx.state, list = s.points || [];
     const base = { ...root, spacing: 0, align: "leading" }, headed = { ...base, padding: { horizontal: 4, bottom: 4 } };
